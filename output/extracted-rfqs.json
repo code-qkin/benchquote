@@ -1,0 +1,196 @@
+[
+  {
+    "rfqNumber": "RFQ-2026-104",
+    "buyerCompany": "Great Lakes Robotics Corp",
+    "buyerName": "Hannah Meyer",
+    "buyerEmail": "hmeyer@glrobotics-demo.com",
+    "dueDate": "2026-12-23",
+    "shipTo": "Grand Rapids, MI 49512",
+    "sourceFile": "RFQ-2026-104-CNC-Machining.pdf",
+    "sourceType": "pdf",
+    "lineItems": [
+      {
+        "lineNo": 1,
+        "partNumber": "GLR-4012-B",
+        "description": "Mounting Bracket",
+        "material": "Aluminum 6061-T6",
+        "specOrTolerance": "+/- 0.005 in",
+        "finish": "Clear Anodize Type II",
+        "quantities": "25 / 100 / 250",
+        "missingFlags": []
+      },
+      {
+        "lineNo": 2,
+        "partNumber": "GLR-5108-A",
+        "description": "Precision Drive Shaft",
+        "material": "Stainless Steel 316",
+        "specOrTolerance": "+/- 0.001 in",
+        "finish": "Passivate per ASTM A967",
+        "quantities": "50 / 150",
+        "missingFlags": []
+      },
+      {
+        "lineNo": 3,
+        "partNumber": "GLR-2290-C",
+        "description": "Flanged Pivot Bushing",
+        "material": "Delrin Acetal Black",
+        "specOrTolerance": "+/- 0.003 in",
+        "finish": "As-Machined",
+        "quantities": "100 / 500",
+        "missingFlags": []
+      }
+    ],
+    "missingSpecCount": 0
+  },
+  {
+    "rfqNumber": "RFQ-2026-105",
+    "buyerCompany": "Northshore Packaging Systems",
+    "buyerName": "David Okafor",
+    "buyerEmail": "dokafor@northshorepack-demo.com",
+    "dueDate": "2026-12-24",
+    "shipTo": "Cambridge, ON N1T 1A3",
+    "sourceFile": "RFQ-2026-105-Sheet-Metal-Fab.pdf",
+    "sourceType": "pdf",
+    "lineItems": [
+      {
+        "lineNo": 1,
+        "partNumber": "NPS-8810-E",
+        "description": "Control Enclosure Box",
+        "material": "11 ga 304 Stainless",
+        "specOrTolerance": "+/- 0.015 in bend",
+        "finish": "No. 4 Brushed",
+        "quantities": "15 / 30",
+        "missingFlags": []
+      },
+      {
+        "lineNo": 2,
+        "partNumber": "NPS-8814-B",
+        "description": "Conveyor Side Bracket",
+        "material": "10 ga A36 Mild Steel",
+        "specOrTolerance": "+/- 0.020 in",
+        "finish": "Black Powder Coat",
+        "quantities": "40 / 80",
+        "missingFlags": []
+      },
+      {
+        "lineNo": 3,
+        "partNumber": "NPS-8821-P",
+        "description": "Laser-Cut Base Plate",
+        "material": "0.250 in A36 Plate",
+        "specOrTolerance": "+/- 0.015 in",
+        "finish": "TBD",
+        "quantities": "20",
+        "missingFlags": [
+          "MISSING_FINISH"
+        ]
+      }
+    ],
+    "missingSpecCount": 1
+  },
+  {
+    "rfqNumber": "RFQ-2026-106",
+    "buyerCompany": "Sabine Refinery Services",
+    "buyerName": "Carlos Mendez",
+    "buyerEmail": "cmendez@sabinerefinery-demo.com",
+    "dueDate": "2026-12-22",
+    "shipTo": "Beaumont, TX 77705",
+    "sourceFile": "RFQ-2026-106-PVF-Wholesale.pdf",
+    "sourceType": "pdf",
+    "lineItems": [
+      {
+        "lineNo": 1,
+        "partNumber": "PVF-FLG-4150",
+        "description": "4 in 150# RFWN Flange",
+        "material": "ASTM A105 Carbon Steel",
+        "specOrTolerance": "ASME B16.5 STD",
+        "finish": "Black Oxide",
+        "quantities": "24",
+        "missingFlags": []
+      },
+      {
+        "lineNo": 2,
+        "partNumber": "PVF-STB-B712",
+        "description": "3/4 in x 4 in Stud Bolt Kit",
+        "material": "A193 B7 / 2H Nuts",
+        "specOrTolerance": "2 Heavy Hex Nuts Ea",
+        "finish": "Fluoropolymer Blue",
+        "quantities": "192",
+        "missingFlags": []
+      },
+      {
+        "lineNo": 3,
+        "partNumber": "PVF-VLV-3316",
+        "description": "3 in 150# Gate Valve",
+        "material": "316 Stainless Steel",
+        "specOrTolerance": "API 600 Flanged",
+        "finish": "Factory Mill Finish",
+        "quantities": "6",
+        "missingFlags": []
+      },
+      {
+        "lineNo": 4,
+        "partNumber": "PVF-GSK-4150",
+        "description": "4 in Spiral Wound Gasket",
+        "material": "316SS Winding / Graphite",
+        "specOrTolerance": "ASME B16.20 150#",
+        "finish": "Standard",
+        "quantities": "48",
+        "missingFlags": []
+      }
+    ],
+    "missingSpecCount": 0
+  },
+  {
+    "rfqNumber": "RFQ-2026-107",
+    "buyerCompany": "Midwest Conveyor Builders",
+    "buyerName": "Greg Novak",
+    "buyerEmail": "gnovak@midwestconveyor-demo.com",
+    "dueDate": "2026-12-23",
+    "shipTo": "Hammond, IN 46320",
+    "sourceFile": "RFQ-2026-107-Fastener-Email.txt",
+    "sourceType": "email",
+    "lineItems": [
+      {
+        "lineNo": 1,
+        "partNumber": "HB-12-300",
+        "description": "Hex Head Cap Screw 1/2-13 x 3 in",
+        "material": "Grade 8 Steel",
+        "specOrTolerance": "ASME B18.2.1",
+        "finish": "Yellow Zinc",
+        "quantities": "1000",
+        "missingFlags": []
+      },
+      {
+        "lineNo": 2,
+        "partNumber": "LN-12-13",
+        "description": "Nylon Insert Lock Nut 1/2-13",
+        "material": "Grade 8 Steel",
+        "specOrTolerance": "Coarse Thread",
+        "finish": "Yellow Zinc",
+        "quantities": "1000",
+        "missingFlags": []
+      },
+      {
+        "lineNo": 3,
+        "partNumber": "FW-12-SAE",
+        "description": "Flat Washer 1/2 in SAE",
+        "material": "Hardened Steel",
+        "specOrTolerance": "F436",
+        "finish": "Yellow Zinc",
+        "quantities": "2000",
+        "missingFlags": []
+      },
+      {
+        "lineNo": 4,
+        "partNumber": "SHCS-38-150",
+        "description": "Socket Head Cap Screw 3/8-16 x 1.5 in",
+        "material": "Alloy Steel",
+        "specOrTolerance": "ASTM A574",
+        "finish": "Black Oxide",
+        "quantities": "500",
+        "missingFlags": []
+      }
+    ],
+    "missingSpecCount": 0
+  }
+]

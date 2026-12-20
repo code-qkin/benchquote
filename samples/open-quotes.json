@@ -1,0 +1,52 @@
+[
+  {
+    "quoteId": "Q-2026-801",
+    "rfqNumber": "RFQ-2026-101",
+    "buyerCompany": "Lakeshore Tooling Co",
+    "buyerName": "Mark Benson",
+    "buyerEmail": "mbenson@lakeshoretooling-demo.com",
+    "sentAt": "2026-12-20T02:00:00Z",
+    "estimatedValue": 6400,
+    "buyerReplied": false,
+    "status": "open",
+    "summary": "Custom aluminum manifold blocks (qty 40)"
+  },
+  {
+    "quoteId": "Q-2026-802",
+    "rfqNumber": "RFQ-2026-102",
+    "buyerCompany": "Redwood Industrial Equipment",
+    "buyerName": "Priya Patel",
+    "buyerEmail": "ppatel@redwoodeq-demo.com",
+    "sentAt": "2026-12-18T12:00:00Z",
+    "estimatedValue": 11850,
+    "buyerReplied": false,
+    "status": "open",
+    "summary": "11ga 304SS guards and welded frame assemblies (qty 18)"
+  },
+  {
+    "quoteId": "Q-2026-803",
+    "rfqNumber": "RFQ-2026-103",
+    "buyerCompany": "Bayside Flow Controls",
+    "buyerName": "Tom Gallagher",
+    "buyerEmail": "tgallagher@baysideflow-demo.com",
+    "sentAt": "2026-12-16T16:00:00Z",
+    "estimatedValue": 9200,
+    "buyerReplied": true,
+    "repliedAt": "2026-12-17T09:15:00Z",
+    "status": "open",
+    "summary": "4 in flanged gate valves and B7 stud bolt kits"
+  },
+  {
+    "quoteId": "Q-2026-804",
+    "rfqNumber": "RFQ-2026-099",
+    "buyerCompany": "Prairie Automation Group",
+    "buyerName": "Jenna Brooks",
+    "buyerEmail": "jbrooks@prairieauto-demo.com",
+    "sentAt": "2026-12-14T15:00:00Z",
+    "estimatedValue": 14500,
+    "buyerReplied": true,
+    "status": "won",
+    "wonAt": "2026-12-17T14:30:00Z",
+    "summary": "Precision Swiss-turned drive pins (qty 500)"
+  }
+]

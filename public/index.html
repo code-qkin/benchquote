@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RFQ Quote Autopilot</title>
+    <style>
+      :root {
+        --bg: #f1f5f9;
+        --card: #ffffff;
+        --ink: #0f172a;
+        --muted: #475569;
+        --line: #cbd5e1;
+        --accent: #1d4ed8;
+        --accent-soft: #dbeafe;
+        --ok: #15803d;
+        --ok-soft: #dcfce7;
+        --warn: #b45309;
+        --warn-soft: #fef3c7;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.45;
+      }
+      header {
+        background: #1e293b;
+        color: #fff;
+        padding: 20px 28px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+      header h1 { margin: 0; font-size: 20px; }
+      header p { margin: 4px 0 0; font-size: 13px; color: #cbd5e1; }
+      .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+      button {
+        border: 1px solid var(--line);
+        background: #fff;
+        color: var(--ink);
+        padding: 8px 13px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+      button.small { padding: 5px 9px; font-size: 12px; }
+      main { max-width: 1220px; margin: 22px auto; padding: 0 20px 40px; }
+      .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+      .tab { background: #e2e8f0; border: none; color: #334155; }
+      .tab.active { background: #0f172a; color: #fff; }
+      .kpis {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 14px;
+        margin-bottom: 18px;
+      }
+      .kpi {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 15px;
+      }
+      .kpi .label { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+      .kpi .value { font-size: 24px; font-weight: 700; margin-top: 6px; }
+      .kpi .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        overflow: hidden;
+        margin-bottom: 18px;
+      }
+      .card h2 {
+        margin: 0;
+        padding: 13px 18px;
+        font-size: 15px;
+        border-bottom: 1px solid var(--line);
+        background: #f8fafc;
+      }
+      .drop-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+      .dropzone {
+        border: 2px dashed #94a3b8;
+        background: #fff;
+        border-radius: 8px;
+        padding: 16px;
+        text-align: center;
+        color: var(--muted);
+        cursor: pointer;
+      }
+      .paste-box { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+      textarea { width: 100%; height: 74px; border: 1px solid var(--line); border-radius: 6px; padding: 8px; font-family: monospace; font-size: 11.5px; }
+      table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+      th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+      th { font-size: 11.5px; color: var(--muted); text-transform: uppercase; background: #f8fafc; }
+      input.price-input { width: 82px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 4px; font-size: 12.5px; }
+      .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+      .badge.due { background: var(--warn-soft); color: #92400e; }
+      .badge.stopped { background: var(--accent-soft); color: #1e40af; }
+      .badge.won { background: var(--ok-soft); color: #166534; }
+      .badge.wait { background: #e2e8f0; color: #334155; }
+      .flag { display: inline-block; background: var(--warn-soft); color: #92400e; padding: 2px 6px; border-radius: 4px; font-size: 10.5px; font-weight: 700; margin-right: 4px; }
+      .emails { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; padding: 16px; }
+      .email-box { border: 1px solid var(--line); border-radius: 6px; padding: 12px; background: #f8fafc; font-size: 12.5px; }
+      .email-box pre { white-space: pre-wrap; font-family: inherit; margin: 8px 0 0; }
+      .hidden { display: none; }
+      @media (max-width: 820px) { .drop-row { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>RFQ Quote Autopilot</h1>
+        <p>Turn messy RFQ emails and PDFs into a ready-to-price sheet and run automatic 48-hour follow-ups.</p>
+      </div>
+      <div class="actions">
+        <button id="resetSampleBtn" class="primary">Load Sample RFQs</button>
+        <button id="downloadCsvBtn">Download Pricing CSV</button>
+      </div>
+    </header>
+    <main>
+      <div class="tabs">
+        <button class="tab active" data-tab="intake">RFQ Intake Sheet</button>
+        <button class="tab" data-tab="followups">48-Hour Follow-Up Queue</button>
+      </div>
+
+      <section id="tab-intake">
+        <div class="kpis" id="intakeKpis"></div>
+        <div class="drop-row">
+          <div class="dropzone" id="dropzone">
+            Drop an RFQ PDF or .txt file here (or click to browse).
+            <input type="file" id="fileInput" accept=".pdf,.txt,.eml" multiple hidden />
+          </div>
+          <div class="paste-box">
+            <textarea id="pasteInput" placeholder="Or paste a raw RFQ email here..."></textarea>
+            <div style="margin-top:6px;text-align:right"><button id="extractPasteBtn" class="small primary">Extract Pasted Email</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2 id="sheetHeading">Extracted Line Items (Live Unit Pricing Preview)</h2>
+          <div style="overflow-x:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>RFQ / Buyer</th>
+                  <th>Part / SKU</th>
+                  <th>Description and Material</th>
+                  <th>Spec / Finish</th>
+                  <th>Qty</th>
+                  <th>Missing Info</th>
+                  <th>Unit Price ($)</th>
+                  <th>Subtotal</th>
+                </tr>
+              </thead>
+              <tbody id="rfqRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-followups" class="hidden">
+        <div class="card">
+          <h2>Open and Closed Quotes (48-Hour Auto-Stop Rule)</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Quote</th>
+                <th>Buyer</th>
+                <th>Value</th>
+                <th>Age (h)</th>
+                <th>Status</th>
+                <th>Buyer Replied?</th>
+              </tr>
+            </thead>
+            <tbody id="quotesBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>Queued 48-Hour Follow-Up Drafts (Drafts Only)</h2>
+          <div class="emails" id="followUpEmails"></div>
+        </div>
+      </section>
+    </main>
+    <script>
+      let state = { rfqs: [], evaluatedQuotes: [], followUpQueue: [], pricingCsv: "" };
+      const unitPrices = {};
+
+      function esc(s) {
+        return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+      function fmtMoney(n) {
+        return "$" + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      function firstQty(q) {
+        const m = String(q || "").match(/\d+/);
+        return m ? Number(m[0]) : 1;
+      }
+
+      function renderIntake() {
+        const rows = [];
+        let flagged = 0;
+        let grandTotal = 0;
+
+        for (const r of state.rfqs) {
+          for (const item of r.lineItems) {
+            if (item.missingFlags.length) flagged++;
+            const key = `${r.rfqNumber}-${item.lineNo}`;
+            const price = unitPrices[key] !== undefined ? unitPrices[key] : "";
+            const qtyNum = firstQty(item.quantities);
+            const sub = price !== "" && Number.isFinite(Number(price)) ? Number(price) * qtyNum : 0;
+            grandTotal += sub;
+            rows.push(`<tr>
+              <td><strong>${esc(r.rfqNumber)}</strong><div style="color:#475569">${esc(r.buyerCompany)}</div><div style="font-size:11px;color:#64748b">Due: ${esc(r.dueDate || "-")}</div></td>
+              <td><strong>${esc(item.partNumber)}</strong></td>
+              <td>${esc(item.description)}<div style="color:#475569">${esc(item.material)}</div></td>
+              <td>${esc(item.specOrTolerance || "-")}<div style="color:#475569">${esc(item.finish || "-")}</div></td>
+              <td>${esc(item.quantities)}</td>
+              <td>${item.missingFlags.length ? item.missingFlags.map((f) => `<span class="flag">${esc(f)}</span>`).join("") : `<span style="color:#15803d;font-weight:600">Complete</span>`}</td>
+              <td><input class="price-input" type="number" step="0.01" min="0" data-key="${esc(key)}" value="${esc(price)}" placeholder="0.00"/></td>
+              <td><strong>${sub ? fmtMoney(sub) : "-"}</strong></td>
+            </tr>`);
+          }
+        }
+
+        document.getElementById("intakeKpis").innerHTML = [
+          { label: "RFQs Parsed", value: state.rfqs.length, sub: "PDF + email intake" },
+          { label: "Line Items Ready", value: rows.length, sub: "Ready for pricing" },
+          { label: "Missing Spec Flags", value: flagged, sub: "Caught before quoting" },
+          { label: "Draft Quote Total", value: fmtMoney(grandTotal), sub: "Based on first qty break" },
+        ].map((k) => `<div class="kpi"><div class="label">${k.label}</div><div class="value">${k.value}</div><div class="sub">${k.sub}</div></div>`).join("");
+
+        document.getElementById("rfqRows").innerHTML = rows.join("");
+        document.querySelectorAll(".price-input").forEach((inp) => {
+          inp.addEventListener("input", (e) => {
+            unitPrices[e.target.dataset.key] = e.target.value;
+            renderIntake();
+          });
+        });
+      }
+
+      function renderFollowUps() {
+        document.getElementById("quotesBody").innerHTML = state.evaluatedQuotes.map((q) => {
+          const cls = q.action === "FOLLOW_UP_DUE" ? "due" : q.action === "STOPPED_REPLIED" ? "stopped" : q.action === "CLOSED_WON" ? "won" : "wait";
+          const btn = q.status === "open"
+            ? `<button class="small" data-toggle="${esc(q.quoteId)}">${q.buyerReplied ? "Mark Unreplied" : "Mark Replied"}</button>`
+            : `<span style="color:#64748b">Closed</span>`;
+          return `<tr>
+            <td><strong>${esc(q.quoteId)}</strong><div style="color:#475569">${esc(q.rfqNumber)}</div></td>
+            <td>${esc(q.buyerCompany)}<div style="font-size:11px;color:#64748b">${esc(q.buyerEmail)}</div></td>
+            <td>${fmtMoney(q.estimatedValue)}</td>
+            <td>${q.ageHours}h</td>
+            <td><span class="badge ${cls}">${esc(q.action.replace(/_/g, " "))}</span><div style="font-size:11px;color:#475569;margin-top:3px">${esc(q.reason)}</div></td>
+            <td>${btn}</td>
+          </tr>`;
+        }).join("");
+
+        document.querySelectorAll("[data-toggle]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const res = await fetch(`/api/quotes/${encodeURIComponent(btn.dataset.toggle)}/toggle-replied`, { method: "POST" });
+            const updated = await res.json();
+            state.evaluatedQuotes = updated.evaluatedQuotes;
+            state.followUpQueue = updated.followUpQueue;
+            renderFollowUps();
+          });
+        });
+
+        document.getElementById("followUpEmails").innerHTML = state.followUpQueue.length
+          ? state.followUpQueue.map((e) => `<div class="email-box">
+              <strong>${esc(e.quoteId)}</strong> (${esc(e.buyerCompany)})<br/>
+              <span style="color:#475569">To: ${esc(e.to)}</span><br/>
+              <span style="color:#475569">Subject: ${esc(e.subject)}</span>
+              <pre>${esc(e.body)}</pre>
+            </div>`).join("")
+          : `<div style="color:#475569">No open quotes currently require a 48-hour follow-up.</div>`;
+      }
+
+      async function loadDemo() {
+        const res = await fetch("/api/demo");
+        state = await res.json();
+        renderIntake();
+        renderFollowUps();
+      }
+
+      document.querySelectorAll(".tab").forEach((t) => {
+        t.addEventListener("click", () => {
+          document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
+          t.classList.add("active");
+          document.getElementById("tab-intake").classList.toggle("hidden", t.dataset.tab !== "intake");
+          document.getElementById("tab-followups").classList.toggle("hidden", t.dataset.tab !== "followups");
+        });
+      });
+
+      document.getElementById("resetSampleBtn").addEventListener("click", loadDemo);
+      document.getElementById("downloadCsvBtn").addEventListener("click", () => {
+        const blob = new Blob([state.pricingCsv], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "ready-to-price.csv";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      document.getElementById("extractPasteBtn").addEventListener("click", async () => {
+        const rawText = document.getElementById("pasteInput").value.trim();
+        if (!rawText) return;
+        const res = await fetch("/api/extract", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ rawText, name: "pasted-rfq.txt" }),
+        });
+        const data = await res.json();
+        state.rfqs = data.rfqs || [];
+        state.pricingCsv = data.pricingCsv || "";
+        renderIntake();
+      });
+
+      const dropzone = document.getElementById("dropzone");
+      const fileInput = document.getElementById("fileInput");
+      async function handleFiles(fileList) {
+        const files = [...fileList];
+        if (!files.length) return;
+        const payload = await Promise.all(
+          files.map(
+            (file) =>
+              new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve({ name: file.name, contentBase64: String(reader.result).split(",")[1] || "" });
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+              })
+          )
+        );
+        const res = await fetch("/api/extract", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ files: payload }),
+        });
+        const data = await res.json();
+        state.rfqs = data.rfqs || [];
+        state.pricingCsv = data.pricingCsv || "";
+        renderIntake();
+      }
+      dropzone.addEventListener("click", () => fileInput.click());
+      fileInput.addEventListener("change", (e) => handleFiles(e.target.files));
+      dropzone.addEventListener("dragover", (e) => { e.preventDefault(); });
+      dropzone.addEventListener("drop", (e) => { e.preventDefault(); handleFiles(e.dataTransfer.files); });
+
+      loadDemo();
+    </script>
+  </body>
+</html>

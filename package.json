@@ -1,0 +1,27 @@
+{
+  "name": "rfq-quote-autopilot",
+  "version": "1.0.0",
+  "description": "Reads incoming RFQ emails and PDF part lists into a ready-to-price spreadsheet, flags missing specs, and prepares automatic 48-hour follow-ups on open quotes.",
+  "type": "module",
+  "main": "src/cli.mjs",
+  "scripts": {
+    "generate-samples": "node scripts/generate-samples.mjs",
+    "process": "node src/cli.mjs",
+    "start": "node src/server.mjs",
+    "test": "node --test test/run-tests.mjs"
+  },
+  "keywords": [
+    "rfq",
+    "cnc-machining",
+    "metal-fabrication",
+    "wholesale-distribution",
+    "quoting",
+    "pdf-parsing"
+  ],
+  "author": "Abubakr Alabi",
+  "license": "MIT",
+  "dependencies": {
+    "pdfjs-dist": "^5.4.149",
+    "pdfkit": "^0.17.2"
+  }
+}
