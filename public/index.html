@@ -6,693 +6,673 @@
     <title>BenchQuote</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <style>
       :root {
-        --sidebar: #0b1220;
-        --sidebar-hover: #151f33;
-        --sidebar-active: #1d2b45;
-        --sidebar-text: #cbd5e1;
-        --sidebar-muted: #7e8ea8;
-        --bg: #f8fafc;
-        --card: #ffffff;
-        --ink: #0f172a;
-        --muted: #64748b;
-        --line: #e2e8f0;
-        --line-strong: #cbd5e1;
-        --primary: #2563eb;
-        --primary-dark: #1d4ed8;
-        --primary-soft: #eff6ff;
-        --success: #047857;
-        --success-soft: #ecfdf5;
-        --success-line: #a7f3d0;
+        --rail: #f3f2ee;
+        --rail-hover: #eae8e1;
+        --rail-active: #ffffff;
+        --rail-line: #e2dfd7;
+        --canvas: #ffffff;
+        --subtle: #fafaf8;
+        --ink: #14181f;
+        --ink-2: #4b5563;
+        --muted: #667085;
+        --line: #e6e4dd;
+        --line-strong: #d1cec4;
+        --accent: #1d4ed8;
+        --accent-hover: #1e40af;
+        --accent-soft: #eff6ff;
+        --accent-line: #bfdbfe;
+        --ok: #047857;
+        --ok-soft: #ecfdf5;
+        --ok-line: #a7f3d0;
         --warn: #b45309;
         --warn-soft: #fffbeb;
         --warn-line: #fde68a;
-        --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
-        --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.06);
-        --radius: 10px;
+        --radius: 7px;
       }
+
       * { box-sizing: border-box; }
       html, body { height: 100%; margin: 0; }
       body {
-        font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-        background: var(--bg);
+        font-family: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+        font-size: 13.5px;
+        background: var(--canvas);
         color: var(--ink);
         line-height: 1.45;
         -webkit-font-smoothing: antialiased;
       }
+      ::selection { background: #dbeafe; color: #1e3a8a; }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      ::-webkit-scrollbar { width: 8px; height: 8px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: #d4d1c7; border-radius: 999px; }
+      ::-webkit-scrollbar-thumb:hover { background: #b7b3a6; }
+
       .mono {
-        font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
         font-variant-numeric: tabular-nums;
       }
-      .app {
+      .tabular { font-variant-numeric: tabular-nums; }
+
+      .shell {
         display: grid;
-        grid-template-columns: 224px minmax(0, 1fr);
+        grid-template-columns: 272px minmax(0, 1fr);
         min-height: 100vh;
       }
 
-      /* Sidebar */
-      .sidebar {
-        background: var(--sidebar);
-        color: #f8fafc;
-        padding: 20px 16px;
+      /* Left Rail: Warm Drafting Paper */
+      .rail {
+        background: var(--rail);
+        border-right: 1px solid var(--rail-line);
         display: flex;
         flex-direction: column;
-        gap: 20px;
+        height: 100vh;
         position: sticky;
         top: 0;
-        height: 100vh;
         overflow-y: auto;
+      }
+      .rail-head {
+        padding: 16px 16px 12px;
+        border-bottom: 1px solid var(--rail-line);
       }
       .brand {
         display: flex;
         align-items: center;
-        gap: 11px;
-        padding: 4px 6px;
+        gap: 9px;
       }
-      .brand-mark {
-        width: 34px;
-        height: 34px;
-        border-radius: 9px;
-        background: linear-gradient(135deg, #2563eb, #3b82f6);
-        display: grid;
-        place-items: center;
-        flex-shrink: 0;
-        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
-      }
-      .brand-title { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
-      .brand-sub { font-size: 11.5px; color: var(--sidebar-muted); margin-top: 1px; }
-      .nav-label {
-        font-size: 10.5px;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        color: var(--sidebar-muted);
-        padding: 0 10px;
-        margin-bottom: 6px;
-        font-weight: 600;
-      }
-      .nav-list { display: flex; flex-direction: column; gap: 4px; }
-      .nav-btn {
-        width: 100%;
-        border: none;
-        background: transparent;
-        color: var(--sidebar-text);
-        padding: 10px 11px;
-        border-radius: 8px;
-        font-size: 13.5px;
-        font-weight: 500;
-        font-family: inherit;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        cursor: pointer;
-        text-align: left;
-        transition: background 0.14s ease, color 0.14s ease;
-      }
-      .nav-btn:hover { background: var(--sidebar-hover); color: #fff; }
-      .nav-btn.active { background: var(--sidebar-active); color: #fff; font-weight: 600; }
-      .nav-btn-left { display: flex; align-items: center; gap: 10px; }
-      .nav-pill {
-        font-size: 11px;
-        font-weight: 600;
-        padding: 2px 7px;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.1);
-        color: #e2e8f0;
-        white-space: nowrap;
-      }
-      .nav-pill.warn { background: #d97706; color: #fff; }
-      .sidebar-card {
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 10px;
-        padding: 13px;
-        font-size: 12px;
-        color: var(--sidebar-text);
-        line-height: 1.5;
-        margin-top: auto;
-      }
-      .sidebar-card strong { color: #fff; display: block; margin-bottom: 5px; font-size: 12.5px; }
-      .sidebar-card p { margin: 0; color: #94a3b8; }
-      .sidebar-reset {
-        margin-top: 10px;
-        width: 100%;
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        background: transparent;
-        color: #e2e8f0;
-        padding: 8px 10px;
-        border-radius: 7px;
-        font-size: 12px;
-        font-weight: 600;
-        cursor: pointer;
-        font-family: inherit;
-      }
-      .sidebar-reset:hover { background: rgba(255, 255, 255, 0.08); }
-
-      /* Main */
-      .main {
-        padding: 22px 22px 44px;
-        max-width: 1380px;
-        width: 100%;
-        margin: 0 auto;
-      }
-      .topbar {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 14px;
-        margin-bottom: 20px;
-      }
-      .page-title {
-        font-size: 23px;
+      .brand-name {
+        font-size: 15.5px;
         font-weight: 700;
-        letter-spacing: -0.025em;
-        margin: 0;
+        letter-spacing: -0.02em;
         color: var(--ink);
       }
-      .page-sub {
-        margin: 4px 0 0;
-        font-size: 13.5px;
+      .brand-tag {
+        font-size: 11px;
         color: var(--muted);
+        margin-top: 1px;
       }
-      .topbar-actions { display: flex; gap: 9px; flex-wrap: wrap; align-items: center; }
+      .mode-switch {
+        margin-top: 13px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3px;
+        padding: 3px;
+        background: #e7e5de;
+        border-radius: 7px;
+      }
+      .mode-btn {
+        border: none;
+        background: transparent;
+        color: var(--ink-2);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 6px 8px;
+        border-radius: 5px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        white-space: nowrap;
+        transition: background 0.14s ease, color 0.14s ease;
+      }
+      .mode-btn.active {
+        background: #fff;
+        color: var(--ink);
+        box-shadow: 0 1px 2px rgba(20, 24, 31, 0.08);
+      }
+      .mode-count {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: rgba(20, 24, 31, 0.08);
+        color: var(--ink-2);
+      }
+      .mode-count.due {
+        background: #fef3c7;
+        color: var(--warn);
+      }
+
+      .rail-action {
+        padding: 12px 14px 8px;
+      }
       .btn {
         border: 1px solid var(--line-strong);
         background: #fff;
         color: var(--ink);
-        padding: 9px 14px;
-        border-radius: 8px;
-        font-size: 13px;
-        font-weight: 600;
         font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        padding: 7px 12px;
+        border-radius: var(--radius);
         display: inline-flex;
         align-items: center;
-        gap: 7px;
+        justify-content: center;
+        gap: 6px;
         cursor: pointer;
         white-space: nowrap;
-        box-shadow: var(--shadow-sm);
-        transition: all 0.14s ease;
+        transition: background 0.14s ease, border-color 0.14s ease;
       }
-      .btn:hover { background: #f8fafc; border-color: #94a3b8; }
+      .btn:hover { background: var(--subtle); border-color: #b7b3a6; }
       .btn-primary {
-        background: var(--primary);
+        background: var(--accent);
         color: #fff;
-        border-color: var(--primary);
+        border-color: var(--accent);
       }
-      .btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
-      .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 7px; }
-
-      /* 3-Step Flow Strip */
-      .flow-strip {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 12px;
-        margin-bottom: 20px;
-      }
-      .flow-step {
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: var(--radius);
-        padding: 13px 15px;
-        display: flex;
-        align-items: flex-start;
-        gap: 11px;
-        box-shadow: var(--shadow-sm);
-      }
-      .flow-num {
-        width: 24px;
-        height: 24px;
-        border-radius: 999px;
-        background: var(--primary-soft);
-        color: var(--primary-dark);
-        font-size: 12px;
-        font-weight: 700;
-        display: grid;
-        place-items: center;
-        flex-shrink: 0;
-        margin-top: 1px;
-      }
-      .flow-step strong { font-size: 13px; display: block; color: var(--ink); }
-      .flow-step span { font-size: 12px; color: var(--muted); display: block; margin-top: 2px; }
-
-      /* KPI Cards */
-      .kpis {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 14px;
-        margin-bottom: 18px;
-      }
-      .kpi {
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: var(--radius);
-        padding: 16px 18px;
-        box-shadow: var(--shadow-sm);
-        position: relative;
-        overflow: hidden;
-      }
-      .kpi::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 3px;
-        background: #cbd5e1;
-      }
-      .kpi.accent-blue::before { background: var(--primary); }
-      .kpi.accent-amber::before { background: #d97706; }
-      .kpi.accent-green::before { background: #059669; }
-      .kpi-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-      }
-      .kpi-label { font-size: 12px; font-weight: 600; color: var(--muted); }
-      .kpi-value {
-        font-size: 25px;
-        font-weight: 700;
-        letter-spacing: -0.025em;
-        margin-top: 8px;
-        color: var(--ink);
-        white-space: nowrap;
-      }
-      .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
-
-      /* Card & Toolbar */
-      .card {
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: var(--radius);
-        box-shadow: var(--shadow-sm);
-        overflow: hidden;
-        margin-bottom: 18px;
-      }
-      .toolbar {
-        padding: 13px 16px;
-        border-bottom: 1px solid var(--line);
-        background: #fff;
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        align-items: center;
-        gap: 10px;
-      }
-      .pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-      .pill {
-        border: 1px solid var(--line);
-        background: #f8fafc;
-        color: #334155;
-        padding: 6px 11px;
-        border-radius: 999px;
-        font-size: 12px;
-        font-weight: 600;
+      .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+      .btn-block { width: 100%; }
+      .btn-sm { padding: 5px 10px; font-size: 12px; }
+      .btn-link {
+        border: none;
+        background: transparent;
+        color: var(--ink-2);
         font-family: inherit;
+        font-size: 12px;
+        font-weight: 500;
+        padding: 4px 2px;
         cursor: pointer;
-        white-space: nowrap;
-        transition: all 0.12s ease;
-      }
-      .pill:hover { border-color: #94a3b8; color: var(--ink); }
-      .pill.active { background: var(--ink); color: #fff; border-color: var(--ink); }
-      .pill.warn-pill.active { background: #b45309; border-color: #b45309; color: #fff; }
-      .search {
-        border: 1px solid var(--line-strong);
-        border-radius: 8px;
-        padding: 7px 11px;
-        font-size: 12.5px;
-        font-family: inherit;
-        min-width: 220px;
-        max-width: 260px;
-        color: var(--ink);
-        background: #fff;
-      }
-      .search:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
-
-      /* Table */
-      .table-wrap { overflow-x: auto; }
-      table { width: 100%; border-collapse: collapse; font-size: 13px; }
-      thead th {
-        text-align: left;
-        padding: 10px 11px;
-        font-size: 10.5px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: var(--muted);
-        background: #f8fafc;
-        border-bottom: 1px solid var(--line);
-        white-space: nowrap;
-      }
-      tbody td {
-        padding: 12px 11px;
-        border-bottom: 1px solid #f1f5f9;
-        vertical-align: top;
-      }
-      tbody tr:last-child td { border-bottom: none; }
-      tbody tr:hover { background: #f8fafc; }
-      .cell-title { font-weight: 600; color: var(--ink); font-size: 13px; }
-      .cell-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-      .nowrap { white-space: nowrap; }
-      .badge {
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        padding: 4px 9px;
+      }
+      .btn-link:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+      .inbox-section {
+        padding: 6px 10px 14px;
+        flex: 1;
+      }
+      .inbox-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+        padding: 4px 8px 6px;
+      }
+      .inbox-item {
+        width: 100%;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--ink);
+        font-family: inherit;
+        text-align: left;
+        padding: 9px 10px;
+        border-radius: 7px;
+        cursor: pointer;
+        display: block;
+        margin-bottom: 2px;
+        transition: background 0.12s ease, border-color 0.12s ease;
+      }
+      .inbox-item:hover { background: var(--rail-hover); }
+      .inbox-item.active {
+        background: var(--rail-active);
+        border-color: var(--line-strong);
+        box-shadow: 0 1px 2px rgba(20, 24, 31, 0.05);
+      }
+      .inbox-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .inbox-id {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .inbox-buyer {
+        font-size: 12.5px;
+        color: var(--ink-2);
+        margin-top: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .inbox-meta {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 3px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .warn-dot {
+        width: 7px;
+        height: 7px;
         border-radius: 999px;
+        background: #d97706;
+        display: inline-block;
+        flex-shrink: 0;
+      }
+
+      .rail-foot {
+        padding: 12px 16px;
+        border-top: 1px solid var(--rail-line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      /* Main Canvas */
+      .main {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        background: var(--canvas);
+      }
+      .context-bar {
+        padding: 18px 26px 14px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+      }
+      .context-title {
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin: 0;
+        color: var(--ink);
+      }
+      .context-meta {
+        font-size: 12.5px;
+        color: var(--muted);
+        margin-top: 3px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+      }
+      .context-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      /* Inline summary strip */
+      .summary-strip {
+        padding: 10px 26px;
+        border-bottom: 1px solid var(--line);
+        background: var(--subtle);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .metrics-inline {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 10px 20px;
+        font-size: 12.5px;
+        color: var(--ink-2);
+      }
+      .metric-pair { display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+      .metric-pair strong { font-size: 13.5px; color: var(--ink); font-weight: 600; }
+      .metric-pair.warn strong { color: var(--warn); }
+      .metric-pair.total strong { color: var(--accent); font-size: 14.5px; }
+      .search-input {
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius);
+        padding: 6px 10px 6px 30px;
+        font-size: 12.5px;
+        font-family: inherit;
+        width: 220px;
+        color: var(--ink);
+        background: #fff;
+      }
+      .search-wrap { position: relative; display: inline-flex; align-items: center; }
+      .search-icon { position: absolute; left: 9px; color: var(--muted); pointer-events: none; }
+
+      /* Collapsible Intake Panel */
+      .intake-drawer {
+        padding: 16px 26px;
+        border-bottom: 1px solid var(--line);
+        background: #f9f8f5;
+      }
+      .intake-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+      .intake-head h2 { margin: 0; font-size: 14px; font-weight: 600; }
+      .intake-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.25fr;
+        gap: 16px;
+        align-items: stretch;
+      }
+      .dropzone {
+        border: 1.5px dashed #b9b5a9;
+        border-radius: 8px;
+        background: #fff;
+        padding: 24px 18px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 7px;
+        cursor: pointer;
+        transition: border-color 0.14s ease, background 0.14s ease;
+      }
+      .dropzone:hover, .dropzone.drag { border-color: var(--accent); background: var(--accent-soft); }
+      .dropzone strong { font-size: 13px; color: var(--ink); }
+      .dropzone span { font-size: 12px; color: var(--muted); }
+      .paste-col { display: flex; flex-direction: column; gap: 8px; }
+      textarea {
+        width: 100%;
+        min-height: 112px;
+        border: 1px solid var(--line-strong);
+        border-radius: 8px;
+        padding: 10px 11px;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
         font-size: 11.5px;
+        color: var(--ink);
+        background: #fff;
+        resize: vertical;
+      }
+      .paste-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+      /* Missing-spec callout (full border, no side bar) */
+      .callout {
+        margin: 14px 26px 0;
+        padding: 11px 14px;
+        border: 1px solid var(--warn-line);
+        background: var(--warn-soft);
+        border-radius: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .callout-text {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 12.5px;
+        color: #78350f;
+      }
+
+      /* Estimating Ledger Table */
+      .table-area { padding: 14px 26px 32px; overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+      thead th {
+        text-align: left;
+        padding: 9px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+        border-bottom: 1px solid var(--line-strong);
+        white-space: nowrap;
+      }
+      tbody td {
+        padding: 12px 10px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      tbody tr:hover { background: var(--subtle); }
+      .cell-main { font-weight: 600; color: var(--ink); }
+      .cell-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+      .nowrap { white-space: nowrap; }
+
+      .status-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 7px;
+        border-radius: 999px;
+        font-size: 11px;
         font-weight: 600;
         white-space: nowrap;
         border: 1px solid transparent;
+        margin-top: 5px;
       }
-      .badge.ok { background: var(--success-soft); color: var(--success); border-color: var(--success-line); }
-      .badge.warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn-line); }
-      .badge.blue { background: var(--primary-soft); color: var(--primary-dark); border-color: #bfdbfe; }
-      .badge.neutral { background: #f1f5f9; color: #334155; border-color: var(--line); }
+      .status-tag.ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok-line); }
+      .status-tag.warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn-line); }
+      .status-tag.blue { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-line); }
+      .status-tag.neutral { background: #f3f4f6; color: #374151; border-color: #e5e7eb; }
 
-      .price-wrap { display: inline-flex; align-items: center; position: relative; }
-      .price-prefix {
-        position: absolute;
-        left: 9px;
-        color: var(--muted);
-        font-size: 12.5px;
-        pointer-events: none;
-      }
+      .price-wrap { position: relative; display: inline-flex; align-items: center; }
+      .price-dollar { position: absolute; left: 8px; font-size: 12px; color: var(--muted); pointer-events: none; }
       .price-input {
-        width: 84px;
-        padding: 6px 6px 6px 19px;
+        width: 82px;
+        padding: 5px 6px 5px 18px;
         border: 1px solid var(--line-strong);
-        border-radius: 7px;
+        border-radius: 6px;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
         font-size: 12px;
-        font-family: "JetBrains Mono", ui-monospace, monospace;
         color: var(--ink);
         background: #fff;
       }
-      .price-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
-      .subtotal-cell { font-weight: 600; color: var(--ink); white-space: nowrap; text-align: right; }
+      .price-input:hover { border-color: #9ca3af; }
+      .price-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.16); }
+      .subtotal-cell { text-align: right; font-weight: 600; white-space: nowrap; color: var(--ink); }
 
-      /* Follow-Up Radar */
-      .radar-grid {
+      /* Follow-Up Split Pane */
+      .followup-split {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 14px;
-        margin-bottom: 18px;
+        grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.95fr);
+        flex: 1;
+        min-height: calc(100vh - 118px);
       }
-      .quote-card-list { display: grid; gap: 12px; padding: 16px; }
-      .quote-item {
-        border: 1px solid var(--line);
-        border-radius: 9px;
-        padding: 15px 16px;
-        background: #fff;
-        display: grid;
-        grid-template-columns: minmax(0, 1.4fr) minmax(180px, 1fr) auto;
-        gap: 16px;
-        align-items: center;
+      .quote-list-pane {
+        border-right: 1px solid var(--line);
+        padding: 12px 18px 28px;
       }
-      .progress-meta { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-bottom: 6px; }
-      .progress-track { height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-      .progress-fill { height: 100%; border-radius: 999px; background: #64748b; }
-      .progress-fill.due { background: #d97706; }
-      .progress-fill.ok { background: #059669; }
-      .progress-fill.blue { background: var(--primary); }
-
-      /* Email Preview Cards */
-      .draft-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; padding: 16px; }
-      .mail-card {
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        background: #fff;
-        overflow: hidden;
-        box-shadow: var(--shadow-sm);
-      }
-      .mail-top {
-        padding: 12px 15px;
-        background: #f8fafc;
+      .quote-row {
+        padding: 14px 12px;
         border-bottom: 1px solid var(--line);
+        cursor: pointer;
+        border-radius: 6px;
+        transition: background 0.12s ease;
+      }
+      .quote-row:hover { background: var(--subtle); }
+      .quote-row.selected { background: var(--accent-soft); }
+      .quote-row-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+      .quote-row-sub { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; color: var(--muted); }
+      .bar-track { height: 5px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+      .bar-fill { height: 100%; border-radius: 999px; background: #6b7280; }
+      .bar-fill.due { background: #d97706; }
+      .bar-fill.ok { background: #059669; }
+      .bar-fill.blue { background: var(--accent); }
+
+      .preview-pane {
+        padding: 20px 24px 32px;
+        background: var(--subtle);
+      }
+      .preview-head {
         display: flex;
         justify-content: space-between;
-        align-items: center;
+        align-items: flex-start;
         gap: 10px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--line);
       }
-      .mail-meta { padding: 11px 15px; border-bottom: 1px solid #f1f5f9; font-size: 12.5px; color: var(--muted); }
-      .mail-meta div { margin-bottom: 3px; }
-      .mail-meta strong { color: var(--ink); font-weight: 600; }
-      .mail-body {
-        padding: 14px 15px;
+      .preview-fields {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 12.5px;
+        color: var(--ink-2);
+        display: grid;
+        gap: 4px;
+      }
+      .preview-fields strong { color: var(--ink); font-weight: 600; }
+      .preview-body {
+        padding: 16px 0;
         font-size: 13px;
-        color: #1e293b;
+        color: #1f2937;
         white-space: pre-wrap;
-        line-height: 1.55;
+        line-height: 1.6;
+        max-width: 65ch;
       }
+      .preview-actions { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 8px; }
 
-      /* Upload Studio */
-      .studio-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-      .studio-card {
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: var(--radius);
-        padding: 20px;
-        box-shadow: var(--shadow-sm);
-      }
-      .studio-card h3 { margin: 0 0 6px; font-size: 15.5px; }
-      .studio-card p { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
-      .dropzone {
-        border: 2px dashed #cbd5e1;
-        border-radius: 10px;
-        padding: 36px 20px;
-        text-align: center;
-        background: #f8fafc;
-        cursor: pointer;
-        transition: all 0.14s ease;
-      }
-      .dropzone:hover, .dropzone.drag { border-color: var(--primary); background: var(--primary-soft); }
-      .dropzone strong { display: block; font-size: 14px; color: var(--ink); margin-top: 8px; }
-      .dropzone span { font-size: 12.5px; color: var(--muted); }
-      textarea {
-        width: 100%;
-        min-height: 175px;
-        border: 1px solid var(--line-strong);
-        border-radius: 8px;
-        padding: 11px;
-        font-family: "JetBrains Mono", ui-monospace, monospace;
-        font-size: 12px;
-        color: var(--ink);
-        resize: vertical;
-      }
-      textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
-      .studio-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
-
-      .empty-state {
-        padding: 28px 20px;
-        text-align: center;
-        color: var(--muted);
-        font-size: 13.5px;
-      }
+      .empty-box { padding: 36px 20px; text-align: center; color: var(--muted); font-size: 13px; }
       .hidden { display: none !important; }
 
-      /* Toast */
       .toast {
         position: fixed;
-        right: 22px;
-        bottom: 22px;
-        background: #0f172a;
+        right: 20px;
+        bottom: 20px;
+        background: var(--ink);
         color: #fff;
-        padding: 11px 16px;
-        border-radius: 8px;
-        font-size: 13px;
+        padding: 10px 14px;
+        border-radius: 7px;
+        font-size: 12.5px;
         font-weight: 500;
-        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
         opacity: 0;
-        transform: translateY(10px);
+        transform: translateY(8px);
         pointer-events: none;
-        transition: all 0.2s ease;
-        z-index: 50;
+        transition: all 0.18s ease;
+        z-index: 40;
       }
       .toast.show { opacity: 1; transform: translateY(0); }
 
-      @media (max-width: 1060px) {
-        .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .flow-strip { grid-template-columns: 1fr; }
-        .radar-grid { grid-template-columns: 1fr; }
-        .quote-item { grid-template-columns: 1fr; }
-        .studio-grid { grid-template-columns: 1fr; }
-      }
-      @media (max-width: 800px) {
-        .app { grid-template-columns: 1fr; }
-        .sidebar { position: relative; height: auto; }
-        .main { padding: 18px 14px 36px; }
+      @media (max-width: 960px) {
+        .shell { grid-template-columns: 1fr; }
+        .rail { position: relative; height: auto; border-right: none; border-bottom: 1px solid var(--rail-line); }
+        .intake-grid, .followup-split { grid-template-columns: 1fr; }
+        .quote-list-pane { border-right: none; border-bottom: 1px solid var(--line); }
       }
     </style>
   </head>
   <body>
-    <div class="app">
-      <aside class="sidebar">
-        <div class="brand">
-          <div class="brand-mark" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
-              <rect x="9" y="3" width="6" height="4" rx="1" />
-              <path d="m9 14 2 2 4-4" />
+    <div class="shell">
+      <aside class="rail">
+        <div class="rail-head">
+          <div class="brand">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 4h6l1 2h3a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3l1-2Z"/>
+              <path d="m8.5 13.5 2.2 2.2 4.8-4.8"/>
             </svg>
+            <div>
+              <div class="brand-name">BenchQuote</div>
+              <div class="brand-tag">RFQ estimating desk</div>
+            </div>
           </div>
-          <div>
-            <div class="brand-title">BenchQuote</div>
-            <div class="brand-sub">RFQ Intake &amp; Follow-Up</div>
+
+          <div class="mode-switch" role="tablist">
+            <button class="mode-btn active" data-mode="rfqs" role="tab">
+              RFQs <span class="mode-count" id="railRfqCount">0</span>
+            </button>
+            <button class="mode-btn" data-mode="followups" role="tab">
+              48h Follow-Ups <span class="mode-count due" id="railDueCount">0</span>
+            </button>
           </div>
         </div>
 
-        <div>
-          <div class="nav-label">Workspace</div>
-          <nav class="nav-list">
-            <button class="nav-btn active" data-view="workbench">
-              <span class="nav-btn-left">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
-                RFQ Workbench
-              </span>
-              <span class="nav-pill" id="navLinesCount">0</span>
-            </button>
-            <button class="nav-btn" data-view="radar">
-              <span class="nav-btn-left">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                48h Follow-Up Radar
-              </span>
-              <span class="nav-pill warn" id="navDueCount">0</span>
-            </button>
-            <button class="nav-btn" data-view="studio">
-              <span class="nav-btn-left">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                Test Your Own RFQ
-              </span>
-            </button>
-          </nav>
+        <div class="rail-action">
+          <button class="btn btn-primary btn-block" id="toggleIntakeBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Add RFQ (PDF or Email)
+          </button>
         </div>
 
-        <div class="sidebar-card">
-          <strong>Why shops use this</strong>
-          <p>Turns messy RFQ emails and PDFs into a ready-to-price sheet, catches missing specs before quoting, and stops chasing automatically the second a buyer replies.</p>
-          <button class="sidebar-reset" id="sidebarResetBtn">Reset Sample Data</button>
+        <div class="inbox-section" id="rfqInboxWrap">
+          <div class="inbox-label">Incoming queue</div>
+          <div id="rfqInboxList"></div>
+        </div>
+
+        <div class="rail-foot">
+          <button class="btn-link" id="resetDemoBtn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            Reset demo data
+          </button>
+          <span class="mono" style="font-size:11px;color:var(--muted)">v1.0</span>
         </div>
       </aside>
 
       <main class="main">
-        <header class="topbar">
-          <div>
-            <h1 class="page-title" id="pageTitle">RFQ Workbench</h1>
-            <p class="page-sub" id="pageSub">Review extracted parts, catch missing buyer specs, enter prices, and export straight to Excel.</p>
-          </div>
-          <div class="topbar-actions">
-            <button class="btn" id="quickUploadBtn">Upload / Paste RFQ</button>
-            <button class="btn" id="resetSampleBtn">Reset Demo</button>
-            <button class="btn btn-primary" id="downloadCsvBtn">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              Export Pricing CSV
-            </button>
-          </div>
-        </header>
-
-        <!-- VIEW: WORKBENCH -->
-        <section id="view-workbench">
-          <div class="flow-strip">
-            <div class="flow-step">
-              <div class="flow-num">1</div>
-              <div>
-                <strong>Drop messy RFQ email or PDF</strong>
-                <span>Part lists, materials, tolerances, and qty breaks are pulled out automatically.</span>
-              </div>
+        <!-- RFQs Mode -->
+        <section id="mode-rfqs">
+          <header class="context-bar">
+            <div>
+              <h1 class="context-title" id="ctxTitle">All Incoming RFQs</h1>
+              <div class="context-meta" id="ctxMeta">Loading sample RFQs...</div>
             </div>
-            <div class="flow-step">
-              <div class="flow-num">2</div>
-              <div>
-                <strong>Catch missing specs early</strong>
-                <span>Blank finishes or TBD fields are flagged before your estimator quotes the wrong job.</span>
-              </div>
+            <div class="context-controls">
+              <button class="btn btn-primary" id="exportCsvBtn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Export CSV
+              </button>
             </div>
-            <div class="flow-step">
-              <div class="flow-num">3</div>
-              <div>
-                <strong>Price fast and auto-chase at 48h</strong>
-                <span>Export to Excel in one click, and follow up automatically if the buyer stays quiet.</span>
-              </div>
+          </header>
+
+          <div class="intake-drawer hidden" id="intakeDrawer">
+            <div class="intake-head">
+              <h2>Add an RFQ from a PDF or buyer email</h2>
+              <button class="btn-link" id="closeIntakeBtn">Close</button>
             </div>
-          </div>
-
-          <div class="kpis" id="intakeKpis"></div>
-
-          <div class="card">
-            <div class="toolbar">
-              <div class="pills" id="rfqFilterPills"></div>
-              <input class="search" id="searchInput" type="search" placeholder="Search parts or buyers..." />
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>RFQ &amp; Buyer</th>
-                    <th>Part / SKU &amp; Check</th>
-                    <th>Material, Spec &amp; Finish</th>
-                    <th>Qty</th>
-                    <th>Unit Price</th>
-                    <th style="text-align:right">Subtotal</th>
-                  </tr>
-                </thead>
-                <tbody id="rfqRows"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- VIEW: 48H FOLLOW-UP RADAR -->
-        <section id="view-radar" class="hidden">
-          <div class="radar-grid" id="radarKpis"></div>
-
-          <div class="card">
-            <div class="toolbar">
-              <div>
-                <strong style="font-size:14.5px">Open &amp; Closed Quote Tracker</strong>
-                <div style="font-size:12px;color:var(--muted);margin-top:2px">Follow-up turns on at 48 hours with no reply, and pauses immediately when you mark Buyer Replied.</div>
-              </div>
-            </div>
-            <div class="quote-card-list" id="quotesList"></div>
-          </div>
-
-          <div class="card">
-            <div class="toolbar">
-              <div>
-                <strong style="font-size:14.5px">Queued Follow-Up Drafts</strong>
-                <div style="font-size:12px;color:var(--muted);margin-top:2px">Draft only. Nothing is sent automatically without your approval.</div>
-              </div>
-              <span class="badge blue" id="draftCountBadge">0 ready</span>
-            </div>
-            <div id="followUpEmails"></div>
-          </div>
-        </section>
-
-        <!-- VIEW: TEST YOUR OWN RFQ -->
-        <section id="view-studio" class="hidden">
-          <div class="studio-grid">
-            <div class="studio-card">
-              <h3>Upload RFQ PDF or Email File</h3>
-              <p>Drop a PDF part list or saved <code>.txt</code> / <code>.eml</code> file. BenchQuote extracts every line right into the Workbench.</p>
+            <div class="intake-grid">
               <div class="dropzone" id="dropzone">
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                <strong>Drop an RFQ PDF or .txt file here</strong>
-                <span>or click to browse files on your computer</span>
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <strong>Drop RFQ PDF or .txt file here</strong>
+                <span>or click to browse your computer</span>
                 <input type="file" id="fileInput" accept=".pdf,.txt,.eml" multiple hidden />
               </div>
-            </div>
-
-            <div class="studio-card">
-              <h3>Paste a Raw RFQ Email</h3>
-              <p>Test how messy buyer text turns into clean pricing rows with zero manual typing.</p>
-              <textarea id="pasteInput" placeholder="Paste a raw buyer RFQ email here..."></textarea>
-              <div class="studio-actions">
-                <button class="btn btn-sm" id="fillSampleEmailBtn">Fill Sample Email</button>
-                <button class="btn btn-primary btn-sm" id="extractPasteBtn">Extract Line Items</button>
+              <div class="paste-col">
+                <textarea id="pasteInput" placeholder="Paste raw buyer RFQ email text here..."></textarea>
+                <div class="paste-actions">
+                  <button class="btn btn-sm" id="fillSampleBtn">Fill sample email</button>
+                  <button class="btn btn-primary btn-sm" id="extractPasteBtn">Extract into sheet</button>
+                </div>
               </div>
             </div>
+          </div>
+
+          <div class="summary-strip">
+            <div class="metrics-inline" id="inlineMetrics"></div>
+            <div class="search-wrap">
+              <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input class="search-input" id="searchInput" type="search" placeholder="Search parts or buyers..." />
+            </div>
+          </div>
+
+          <div class="callout hidden" id="missingSpecCallout">
+            <div class="callout-text">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4m0 4h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+              <span id="calloutMessage"></span>
+            </div>
+            <button class="btn btn-sm" id="copyQuestionBtn">Copy Question Email</button>
+          </div>
+
+          <div class="table-area">
+            <table>
+              <thead>
+                <tr>
+                  <th>Part / SKU</th>
+                  <th>RFQ &amp; Buyer</th>
+                  <th>Material &amp; Tolerance</th>
+                  <th>Finish</th>
+                  <th>Qty</th>
+                  <th style="text-align:right">Unit Price &amp; Subtotal</th>
+                </tr>
+              </thead>
+              <tbody id="rfqRows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 48h Follow-Ups Mode -->
+        <section id="mode-followups" class="hidden">
+          <header class="context-bar">
+            <div>
+              <h1 class="context-title">48-Hour Follow-Up Queue</h1>
+              <div class="context-meta" id="followUpMeta">Checks unanswered quotes at 48 hours and pauses automatically when a buyer replies.</div>
+            </div>
+          </header>
+
+          <div class="followup-split">
+            <div class="quote-list-pane" id="quoteListPane"></div>
+            <div class="preview-pane" id="previewPane"></div>
           </div>
         </section>
       </main>
@@ -709,39 +689,28 @@ Buyer Company: Acme Industrial Supply
 1) TST-100 | Test Mounting Bracket | 6061-T6 Aluminum | +/- 0.005 in | Clear Anodize | Qty: 10
 2) TST-104 | Threaded Shaft Pin | 316 Stainless | +/- 0.002 in | TBD | Qty: 25`;
 
-      const FLAG_LABELS = {
+      const FLAG_TEXT = {
         MISSING_FINISH: "Needs finish spec",
         MISSING_MATERIAL: "Needs material",
-        MISSING_SPEC: "Needs tolerance/spec",
+        MISSING_SPEC: "Needs tolerance",
         MISSING_QTY: "Needs quantity",
       };
 
-      const QUOTE_STATUS_LABELS = {
-        FOLLOW_UP_DUE: { text: "Follow-up ready", cls: "warn" },
-        STOPPED_REPLIED: { text: "Buyer replied (paused)", cls: "blue" },
-        CLOSED_WON: { text: "Won", cls: "ok" },
-        WAITING: { text: "Waiting", cls: "neutral" },
-        CLOSED: { text: "Closed", cls: "neutral" },
+      const STATUS_META = {
+        FOLLOW_UP_DUE: { label: "Follow-up ready", cls: "warn" },
+        STOPPED_REPLIED: { label: "Buyer replied (paused)", cls: "blue" },
+        CLOSED_WON: { label: "Won", cls: "ok" },
+        WAITING: { label: "Waiting", cls: "neutral" },
+        CLOSED: { label: "Closed", cls: "neutral" },
       };
 
-      const VIEW_META = {
-        workbench: {
-          title: "RFQ Workbench",
-          sub: "Review extracted parts, catch missing buyer specs, enter prices, and export straight to Excel.",
-        },
-        radar: {
-          title: "48h Follow-Up Radar",
-          sub: "Track open quotes, pause follow-ups when buyers reply, and copy ready-to-send check-in drafts.",
-        },
-        studio: {
-          title: "Test Your Own RFQ",
-          sub: "Upload a PDF part list or paste a raw buyer email to see instant extraction into the Workbench.",
-        },
-      };
+      const ICON_CHECK = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+      const ICON_ALERT = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4m0 4h.01"/><circle cx="12" cy="12" r="9"/></svg>`;
 
       let state = { rfqs: [], evaluatedQuotes: [], followUpQueue: [], pricingCsv: "", thresholdHours: 48 };
-      let activeView = "workbench";
+      let activeMode = "rfqs";
       let selectedRfq = "ALL";
+      let selectedQuoteId = null;
       let searchQuery = "";
       const unitPrices = {};
       let toastTimer = null;
@@ -756,34 +725,28 @@ Buyer Company: Acme Industrial Supply
         const m = String(q || "").match(/\d+/);
         return m ? Number(m[0]) : 1;
       }
-      function humanFlag(flag) {
-        return FLAG_LABELS[flag] || String(flag).replace(/_/g, " ").toLowerCase();
-      }
       function showToast(msg) {
         const el = document.getElementById("toast");
         el.textContent = msg;
         el.classList.add("show");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2500);
       }
 
-      function switchView(view) {
-        activeView = view;
-        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
-        document.getElementById("view-workbench").classList.toggle("hidden", view !== "workbench");
-        document.getElementById("view-radar").classList.toggle("hidden", view !== "radar");
-        document.getElementById("view-studio").classList.toggle("hidden", view !== "studio");
-        const meta = VIEW_META[view];
-        document.getElementById("pageTitle").textContent = meta.title;
-        document.getElementById("pageSub").textContent = meta.sub;
+      function switchMode(mode) {
+        activeMode = mode;
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
+        document.getElementById("mode-rfqs").classList.toggle("hidden", mode !== "rfqs");
+        document.getElementById("mode-followups").classList.toggle("hidden", mode !== "followups");
+        document.getElementById("rfqInboxWrap").classList.toggle("hidden", mode !== "rfqs");
+        if (mode === "followups") renderFollowUps();
       }
 
-      function computeDraftTotal() {
+      function computeTotal() {
         let total = 0;
         for (const r of state.rfqs) {
           for (const item of r.lineItems) {
-            const key = `${r.rfqNumber}-${item.lineNo}`;
-            const raw = unitPrices[key];
+            const raw = unitPrices[`${r.rfqNumber}-${item.lineNo}`];
             if (raw !== undefined && raw !== "" && Number.isFinite(Number(raw))) {
               total += Number(raw) * firstQty(item.quantities);
             }
@@ -792,221 +755,308 @@ Buyer Company: Acme Industrial Supply
         return total;
       }
 
-      function updatePricingCells(changedKey, qtyNum) {
-        const raw = unitPrices[changedKey];
+      function updateLinePrice(key, qtyNum) {
+        const raw = unitPrices[key];
         const sub = raw !== undefined && raw !== "" && Number.isFinite(Number(raw)) ? Number(raw) * qtyNum : 0;
-        const subEl = document.querySelector(`[data-subtotal="${CSS.escape(changedKey)}"]`);
-        if (subEl) subEl.textContent = sub ? fmtMoney(sub) : "-";
+        const subEl = document.querySelector(`[data-subtotal="${CSS.escape(key)}"]`);
+        if (subEl) subEl.textContent = sub ? fmtMoney(sub) : "Enter price";
         const totalEl = document.getElementById("draftTotalValue");
-        if (totalEl) totalEl.textContent = fmtMoney(computeDraftTotal());
+        if (totalEl) totalEl.textContent = fmtMoney(computeTotal());
       }
 
-      function renderFilterPills() {
-        const allCount = state.rfqs.reduce((s, r) => s + r.lineItems.length, 0);
-        const flaggedCount = state.rfqs.reduce((s, r) => s + r.lineItems.filter((i) => i.missingFlags.length > 0).length, 0);
-        const pills = [
-          `<button class="pill ${selectedRfq === "ALL" ? "active" : ""}" data-filter="ALL">All RFQs (${allCount})</button>`,
-          `<button class="pill warn-pill ${selectedRfq === "FLAGGED" ? "active" : ""}" data-filter="FLAGGED">Needs Info Only (${flaggedCount})</button>`,
-          ...state.rfqs.map(
-            (r) => `<button class="pill ${selectedRfq === r.rfqNumber ? "active" : ""}" data-filter="${esc(r.rfqNumber)}">${esc(r.rfqNumber)} (${r.lineItems.length})</button>`
-          ),
+      function buildQuestionEmail(missingEntries) {
+        const first = missingEntries[0];
+        const lines = missingEntries.map((e) => `- ${e.item.partNumber} (${e.item.description}): ${e.item.missingFlags.map((f) => FLAG_TEXT[f] || f).join(", ")}`).join("\n");
+        return {
+          to: first.rfq.buyerEmail || "buyer@example.com",
+          subject: `Quick spec check on ${first.rfq.rfqNumber}`,
+          body: `Hi ${first.rfq.buyerName || "team"},\n\nWe are pricing ${first.rfq.rfqNumber} and noticed a quick detail missing before we send your quote:\n\n${lines}\n\nCould you reply with the right specification so we price it accurately?\n\nThank you,\nEstimating Desk`,
+        };
+      }
+
+      function renderRfqInbox() {
+        const allLines = state.rfqs.reduce((s, r) => s + r.lineItems.length, 0);
+        const totalMissing = state.rfqs.reduce((s, r) => s + r.missingSpecCount, 0);
+        document.getElementById("railRfqCount").textContent = state.rfqs.length;
+        document.getElementById("railDueCount").textContent = state.followUpQueue.length;
+
+        const items = [
+          `<button class="inbox-item ${selectedRfq === "ALL" ? "active" : ""}" data-rfq="ALL">
+            <div class="inbox-top">
+              <span class="inbox-id">All RFQs</span>
+              ${totalMissing ? `<span class="warn-dot" title="${totalMissing} needs clarification"></span>` : ""}
+            </div>
+            <div class="inbox-meta tabular">${state.rfqs.length} RFQ(s) · ${allLines} part(s)</div>
+          </button>`,
+          ...state.rfqs.map((r) => `
+            <button class="inbox-item ${selectedRfq === r.rfqNumber ? "active" : ""}" data-rfq="${esc(r.rfqNumber)}">
+              <div class="inbox-top">
+                <span class="inbox-id mono">${esc(r.rfqNumber)}</span>
+                ${r.missingSpecCount ? `<span class="warn-dot" title="${r.missingSpecCount} missing spec"></span>` : ""}
+              </div>
+              <div class="inbox-buyer">${esc(r.buyerCompany)}</div>
+              <div class="inbox-meta tabular">${r.lineItems.length} part(s) · ${r.sourceType.toUpperCase()}${r.dueDate ? ` · Due ${esc(r.dueDate.slice(5))}` : ""}</div>
+            </button>
+          `),
         ];
-        const wrap = document.getElementById("rfqFilterPills");
-        wrap.innerHTML = pills.join("");
-        wrap.querySelectorAll(".pill").forEach((btn) => {
+
+        const wrap = document.getElementById("rfqInboxList");
+        wrap.innerHTML = items.join("");
+        wrap.querySelectorAll(".inbox-item").forEach((btn) => {
           btn.addEventListener("click", () => {
-            selectedRfq = btn.dataset.filter;
-            renderFilterPills();
-            renderTableOnly();
+            selectedRfq = btn.dataset.rfq;
+            renderRfqWorkspace();
           });
         });
       }
 
-      function renderTableOnly() {
+      function renderRfqTable() {
         const q = searchQuery.trim().toLowerCase();
+        const visibleRfqs = selectedRfq === "ALL" ? state.rfqs : state.rfqs.filter((r) => r.rfqNumber === selectedRfq);
         const rows = [];
+        const missingEntries = [];
 
-        for (const r of state.rfqs) {
-          if (selectedRfq !== "ALL" && selectedRfq !== "FLAGGED" && r.rfqNumber !== selectedRfq) continue;
+        for (const r of visibleRfqs) {
           for (const item of r.lineItems) {
-            if (selectedRfq === "FLAGGED" && item.missingFlags.length === 0) continue;
+            if (item.missingFlags.length) missingEntries.push({ rfq: r, item });
             const hay = `${r.rfqNumber} ${r.buyerCompany} ${item.partNumber} ${item.description} ${item.material} ${item.finish}`.toLowerCase();
             if (q && !hay.includes(q)) continue;
 
             const key = `${r.rfqNumber}-${item.lineNo}`;
-            const price = unitPrices[key] !== undefined ? unitPrices[key] : "";
+            const rawPrice = unitPrices[key] !== undefined ? unitPrices[key] : "";
             const qtyNum = firstQty(item.quantities);
-            const sub = price !== "" && Number.isFinite(Number(price)) ? Number(price) * qtyNum : 0;
-            const checkHtml = item.missingFlags.length
-              ? item.missingFlags.map((f) => `<span class="badge warn">${esc(humanFlag(f))}</span>`).join(" ")
-              : `<span class="badge ok">Ready to price</span>`;
+            const sub = rawPrice !== "" && Number.isFinite(Number(rawPrice)) ? Number(rawPrice) * qtyNum : 0;
+            const badge = item.missingFlags.length
+              ? item.missingFlags.map((f) => `<span class="status-tag warn">${ICON_ALERT}${esc(FLAG_TEXT[f] || f)}</span>`).join(" ")
+              : `<span class="status-tag ok">${ICON_CHECK}Ready</span>`;
 
             rows.push(`<tr>
               <td>
-                <div class="cell-title nowrap mono">${esc(r.rfqNumber)}</div>
+                <div class="cell-main mono nowrap">${esc(item.partNumber)}</div>
+                <div class="cell-sub">${esc(item.description)}</div>
+                <div>${badge}</div>
+              </td>
+              <td>
+                <div class="cell-main mono nowrap">${esc(r.rfqNumber)}</div>
                 <div class="cell-sub">${esc(r.buyerCompany)}</div>
                 <div class="cell-sub nowrap">Due ${esc(r.dueDate || "TBD")}</div>
               </td>
               <td>
-                <div class="cell-title nowrap mono">${esc(item.partNumber)}</div>
-                <div class="cell-sub">${esc(item.description)}</div>
-                <div style="margin-top:6px">${checkHtml}</div>
-              </td>
-              <td>
-                <div class="cell-title">${esc(item.material || "Not specified")}</div>
+                <div class="cell-main">${esc(item.material || "Not listed")}</div>
                 <div class="cell-sub">${esc(item.specOrTolerance || "Standard")}</div>
-                <div class="cell-sub">Finish: ${esc(item.finish || "Not listed")}</div>
               </td>
-              <td class="nowrap mono" style="font-size:12px">${esc(item.quantities)}</td>
-              <td class="nowrap">
+              <td>${esc(item.finish || "Not listed")}</td>
+              <td class="mono nowrap" style="font-size:12px">${esc(item.quantities)}</td>
+              <td class="subtotal-cell">
                 <div class="price-wrap">
-                  <span class="price-prefix">$</span>
-                  <input class="price-input" type="number" step="0.01" min="0" data-key="${esc(key)}" data-qty="${qtyNum}" value="${esc(price)}" placeholder="0.00" aria-label="Unit price for ${esc(item.partNumber)}" />
+                  <span class="price-dollar">$</span>
+                  <input class="price-input" type="number" step="0.01" min="0" data-key="${esc(key)}" data-qty="${qtyNum}" value="${esc(rawPrice)}" placeholder="0.00" aria-label="Unit price for ${esc(item.partNumber)}" />
                 </div>
+                <div class="cell-sub mono" data-subtotal="${esc(key)}">${sub ? fmtMoney(sub) : "Enter price"}</div>
               </td>
-              <td class="subtotal-cell mono" data-subtotal="${esc(key)}">${sub ? fmtMoney(sub) : "-"}</td>
             </tr>`);
           }
         }
 
+        const callout = document.getElementById("missingSpecCallout");
+        if (missingEntries.length) {
+          callout.classList.remove("hidden");
+          const first = missingEntries[0];
+          const text = missingEntries.length === 1
+            ? `1 part is missing info (${first.item.partNumber} lists "${first.item.finish || "blank"}"). Ask ${first.rfq.buyerName || first.rfq.buyerCompany} before quoting.`
+            : `${missingEntries.length} parts are missing specs. Clarify before sending your quote.`;
+          document.getElementById("calloutMessage").textContent = text;
+          document.getElementById("copyQuestionBtn").onclick = async () => {
+            const mail = buildQuestionEmail(missingEntries);
+            try { await navigator.clipboard.writeText(`To: ${mail.to}\nSubject: ${mail.subject}\n\n${mail.body}`); } catch {}
+            showToast(`Copied question email for ${mail.to}`);
+          };
+        } else {
+          callout.classList.add("hidden");
+        }
+
         document.getElementById("rfqRows").innerHTML = rows.length
           ? rows.join("")
-          : `<tr><td colspan="6" class="empty-state">No parts match that filter. Try clearing the search or choosing All RFQs.</td></tr>`;
+          : `<tr><td colspan="6" class="empty-box">No parts match that filter.</td></tr>`;
 
         document.querySelectorAll(".price-input").forEach((inp) => {
           inp.addEventListener("input", (e) => {
             const key = e.target.dataset.key;
             const qtyNum = Number(e.target.dataset.qty) || 1;
             unitPrices[key] = e.target.value;
-            updatePricingCells(key, qtyNum);
+            updateLinePrice(key, qtyNum);
           });
         });
       }
 
-      function renderIntake() {
-        const totalLines = state.rfqs.reduce((s, r) => s + r.lineItems.length, 0);
-        const flaggedLines = state.rfqs.reduce((s, r) => s + r.lineItems.filter((i) => i.missingFlags.length > 0).length, 0);
-        const pdfCount = state.rfqs.filter((r) => r.sourceType === "pdf").length;
-        const emailCount = state.rfqs.length - pdfCount;
-        const splitText = `${pdfCount} PDF${pdfCount === 1 ? "" : "s"}, ${emailCount} email${emailCount === 1 ? "" : "s"}`;
+      function renderRfqWorkspace() {
+        renderRfqInbox();
+        const activeObj = selectedRfq === "ALL" ? null : state.rfqs.find((r) => r.rfqNumber === selectedRfq);
+        const visibleRfqs = activeObj ? [activeObj] : state.rfqs;
+        const partCount = visibleRfqs.reduce((s, r) => s + r.lineItems.length, 0);
+        const missingCount = visibleRfqs.reduce((s, r) => s + r.missingSpecCount, 0);
 
-        document.getElementById("navLinesCount").textContent = totalLines;
-        document.getElementById("intakeKpis").innerHTML = [
-          { label: "Incoming RFQs", value: state.rfqs.length, sub: splitText, cls: "accent-blue", id: "" },
-          { label: "Parts Ready to Price", value: totalLines, sub: "Extracted automatically", cls: "accent-green", id: "" },
-          { label: "Needs Clarification", value: flaggedLines, sub: flaggedLines ? "Caught before quoting" : "Every spec complete", cls: flaggedLines ? "accent-amber" : "accent-green", id: "" },
-          { label: "Draft Quote Total", value: fmtMoney(computeDraftTotal()), sub: "First qty break subtotal", cls: "accent-blue", id: "draftTotalValue", mono: true },
-        ].map((k) => `<div class="kpi ${k.cls}"><div class="kpi-head"><span class="kpi-label">${k.label}</span></div><div class="kpi-value ${k.mono ? "mono" : ""}"${k.id ? ` id="${k.id}"` : ""}>${k.value}</div><div class="kpi-sub">${k.sub}</div></div>`).join("");
+        if (activeObj) {
+          document.getElementById("ctxTitle").textContent = `${activeObj.rfqNumber} (${activeObj.buyerCompany})`;
+          document.getElementById("ctxMeta").innerHTML = [
+            `<span>Contact: ${esc(activeObj.buyerName)} (${esc(activeObj.buyerEmail || "no email")})</span>`,
+            activeObj.shipTo ? `<span>Ship to: ${esc(activeObj.shipTo)}</span>` : "",
+            activeObj.dueDate ? `<span>Due: ${esc(activeObj.dueDate)}</span>` : "",
+          ].filter(Boolean).join("");
+        } else {
+          document.getElementById("ctxTitle").textContent = "All Incoming RFQs";
+          document.getElementById("ctxMeta").textContent = "Pick an RFQ on the left to focus on one buyer, or price parts across the full queue.";
+        }
 
-        renderFilterPills();
-        renderTableOnly();
+        document.getElementById("inlineMetrics").innerHTML = [
+          `<span class="metric-pair tabular"><strong class="mono">${visibleRfqs.length}</strong> RFQ(s)</span>`,
+          `<span class="metric-pair tabular"><strong class="mono">${partCount}</strong> part(s)</span>`,
+          `<span class="metric-pair tabular ${missingCount ? "warn" : ""}"><strong class="mono">${missingCount}</strong> missing spec</span>`,
+          `<span class="metric-pair total tabular">Draft total <strong class="mono" id="draftTotalValue">${fmtMoney(computeTotal())}</strong></span>`,
+        ].join("");
+
+        renderRfqTable();
       }
 
-      function renderRadar() {
+      function renderFollowUps() {
         const threshold = Number(state.thresholdHours || 48);
         const openQuotes = state.evaluatedQuotes.filter((q) => q.status === "open");
         const wonQuotes = state.evaluatedQuotes.filter((q) => q.status === "won");
         const openValue = openQuotes.reduce((s, q) => s + Number(q.estimatedValue || 0), 0);
         const wonValue = wonQuotes.reduce((s, q) => s + Number(q.estimatedValue || 0), 0);
+        document.getElementById("railDueCount").textContent = state.followUpQueue.length;
 
-        document.getElementById("navDueCount").textContent = state.followUpQueue.length;
-        document.getElementById("draftCountBadge").textContent = `${state.followUpQueue.length} ready`;
+        document.getElementById("followUpMeta").textContent =
+          `Open: ${fmtMoney(openValue)} · Won: ${fmtMoney(wonValue)} · Due now: ${state.followUpQueue.length}`;
 
-        document.getElementById("radarKpis").innerHTML = [
-          { label: "Open Quote Value", value: fmtMoney(openValue), sub: `${openQuotes.length} quote(s) in play`, cls: "accent-blue" },
-          { label: "Won Orders", value: fmtMoney(wonValue), sub: `${wonQuotes.length} order(s) closed`, cls: "accent-green" },
-          { label: "Due for 48h Follow-Up", value: state.followUpQueue.length, sub: state.followUpQueue.length ? "Ready to review and send" : "All caught up", cls: state.followUpQueue.length ? "accent-amber" : "accent-green" },
-        ].map((k) => `<div class="kpi ${k.cls}"><div class="kpi-label">${k.label}</div><div class="kpi-value mono">${k.value}</div><div class="kpi-sub">${k.sub}</div></div>`).join("");
+        if (!selectedQuoteId || !state.evaluatedQuotes.some((q) => q.quoteId === selectedQuoteId)) {
+          selectedQuoteId = (state.followUpQueue[0]?.quoteId) || (state.evaluatedQuotes[0]?.quoteId) || null;
+        }
 
-        document.getElementById("quotesList").innerHTML = state.evaluatedQuotes.map((q) => {
-          const st = QUOTE_STATUS_LABELS[q.action] || { text: q.action, cls: "neutral" };
+        document.getElementById("quoteListPane").innerHTML = state.evaluatedQuotes.map((q) => {
+          const st = STATUS_META[q.action] || { label: q.action, cls: "neutral" };
           const pct = Math.min(100, Math.round((Number(q.ageHours || 0) / threshold) * 100));
           const fillCls = q.action === "FOLLOW_UP_DUE" ? "due" : q.action === "CLOSED_WON" ? "ok" : q.action === "STOPPED_REPLIED" ? "blue" : "";
-          const actionBtn = q.status === "open"
-            ? `<button class="btn btn-sm ${q.buyerReplied ? "" : "btn-primary"}" data-toggle="${esc(q.quoteId)}">${q.buyerReplied ? "Mark Unreplied" : "Mark Buyer Replied"}</button>`
-            : `<span class="badge ok">Order won</span>`;
-
-          return `<div class="quote-item">
-            <div>
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                <strong class="mono">${esc(q.quoteId)}</strong>
-                <span class="badge ${st.cls}">${esc(st.text)}</span>
+          const selCls = selectedQuoteId === q.quoteId ? "selected" : "";
+          return `<div class="quote-row ${selCls}" data-qid="${esc(q.quoteId)}">
+            <div class="quote-row-top">
+              <div>
+                <span class="mono" style="font-weight:600">${esc(q.quoteId)}</span>
+                <span style="margin-left:8px;font-weight:600;color:var(--ink-2)">${esc(q.buyerCompany)}</span>
               </div>
-              <div style="font-size:13.5px;font-weight:600;margin-top:5px">${esc(q.buyerCompany)} <span class="mono" style="color:var(--muted);font-weight:500">${fmtMoney(q.estimatedValue)}</span></div>
-              <div class="cell-sub">${esc(q.summary)} (${esc(q.buyerEmail)})</div>
+              <span class="mono" style="font-weight:600">${fmtMoney(q.estimatedValue)}</span>
             </div>
-            <div>
-              <div class="progress-meta">
-                <span>${q.ageHours}h since sent</span>
-                <span>${threshold}h trigger</span>
-              </div>
-              <div class="progress-track"><div class="progress-fill ${fillCls}" style="width:${pct}%"></div></div>
-              <div class="cell-sub" style="margin-top:5px">${esc(q.reason)}</div>
+            <div class="quote-row-sub">
+              <span class="status-tag ${st.cls}" style="margin-top:0">${esc(st.label)}</span>
+              <span class="tabular">${q.ageHours}h / ${threshold}h</span>
             </div>
-            <div>${actionBtn}</div>
+            <div class="bar-track"><div class="bar-fill ${fillCls}" style="width:${pct}%"></div></div>
           </div>`;
         }).join("");
 
-        document.querySelectorAll("[data-toggle]").forEach((btn) => {
-          btn.addEventListener("click", async () => {
-            const res = await fetch(`/api/quotes/${encodeURIComponent(btn.dataset.toggle)}/toggle-replied`, { method: "POST" });
+        document.querySelectorAll(".quote-row").forEach((row) => {
+          row.addEventListener("click", () => {
+            selectedQuoteId = row.dataset.qid;
+            renderFollowUps();
+          });
+        });
+
+        const selected = state.evaluatedQuotes.find((q) => q.quoteId === selectedQuoteId);
+        const pane = document.getElementById("previewPane");
+        if (!selected) {
+          pane.innerHTML = `<div class="empty-box">Select a quote to inspect its status and follow-up draft.</div>`;
+          return;
+        }
+        const st = STATUS_META[selected.action] || { label: selected.action, cls: "neutral" };
+        const draft = state.followUpQueue.find((d) => d.quoteId === selected.quoteId);
+        const toggleBtn = selected.status === "open"
+          ? `<button class="btn btn-sm ${selected.buyerReplied ? "" : "btn-primary"}" id="toggleQuoteBtn">${selected.buyerReplied ? "Mark Unreplied" : "Mark Replied"}</button>`
+          : "";
+
+        if (draft) {
+          pane.innerHTML = `
+            <div class="preview-head">
+              <div>
+                <div class="mono" style="font-size:15px;font-weight:600">${esc(selected.quoteId)} (${esc(selected.buyerCompany)})</div>
+                <span class="status-tag ${st.cls}">${esc(st.label)}</span>
+              </div>
+              ${toggleBtn}
+            </div>
+            <div class="preview-fields">
+              <div><strong>To:</strong> ${esc(draft.to)}</div>
+              <div><strong>Subject:</strong> ${esc(draft.subject)}</div>
+              <div><strong>Value:</strong> <span class="mono">${fmtMoney(draft.estimatedValue)}</span></div>
+            </div>
+            <div class="preview-body">${esc(draft.body)}</div>
+            <div class="preview-actions">
+              <button class="btn btn-primary btn-sm" id="copyDraftBtn">Copy Email</button>
+              <span style="font-size:12px;color:var(--muted);align-self:center">Draft only. Nothing sent automatically.</span>
+            </div>`;
+          document.getElementById("copyDraftBtn").onclick = async () => {
+            try { await navigator.clipboard.writeText(`To: ${draft.to}\nSubject: ${draft.subject}\n\n${draft.body}`); } catch {}
+            showToast(`Copied follow-up for ${draft.buyerCompany}`);
+          };
+        } else {
+          pane.innerHTML = `
+            <div class="preview-head">
+              <div>
+                <div class="mono" style="font-size:15px;font-weight:600">${esc(selected.quoteId)} (${esc(selected.buyerCompany)})</div>
+                <span class="status-tag ${st.cls}">${esc(st.label)}</span>
+              </div>
+              ${toggleBtn}
+            </div>
+            <div class="preview-fields">
+              <div><strong>Buyer Email:</strong> ${esc(selected.buyerEmail)}</div>
+              <div><strong>Summary:</strong> ${esc(selected.summary)}</div>
+              <div><strong>Value:</strong> <span class="mono">${fmtMoney(selected.estimatedValue)}</span></div>
+            </div>
+            <div class="preview-body" style="color:var(--muted)">${esc(selected.reason)}. No follow-up email is queued right now.</div>`;
+        }
+
+        const tBtn = document.getElementById("toggleQuoteBtn");
+        if (tBtn) {
+          tBtn.onclick = async () => {
+            const res = await fetch(`/api/quotes/${encodeURIComponent(selected.quoteId)}/toggle-replied`, { method: "POST" });
             const updated = await res.json();
             state.evaluatedQuotes = updated.evaluatedQuotes;
             state.followUpQueue = updated.followUpQueue;
-            renderRadar();
-            showToast(state.followUpQueue.length ? "Follow-up reactivated for quote." : "Buyer marked replied. Follow-up paused.");
-          });
-        });
-
-        const mailWrap = document.getElementById("followUpEmails");
-        if (!state.followUpQueue.length) {
-          mailWrap.innerHTML = `<div class="empty-state">All clear. No open quotes currently need a 48-hour follow-up.</div>`;
-          return;
+            renderFollowUps();
+            showToast(state.followUpQueue.some((d) => d.quoteId === selected.quoteId)
+              ? "Follow-up reactivated."
+              : "Buyer marked replied. Follow-up paused.");
+          };
         }
-        mailWrap.innerHTML = `<div class="draft-grid">${state.followUpQueue.map((m, idx) => `<div class="mail-card">
-          <div class="mail-top">
-            <span class="badge warn">48h check-in ready</span>
-            <button class="btn btn-sm" data-copy-mail="${idx}">Copy Email</button>
-          </div>
-          <div class="mail-meta">
-            <div><strong>To:</strong> ${esc(m.to)}</div>
-            <div><strong>Subject:</strong> ${esc(m.subject)}</div>
-          </div>
-          <div class="mail-body">${esc(m.body)}</div>
-        </div>`).join("")}</div>`;
-
-        mailWrap.querySelectorAll("[data-copy-mail]").forEach((btn) => {
-          btn.addEventListener("click", async () => {
-            const m = state.followUpQueue[Number(btn.dataset.copyMail)];
-            const full = `To: ${m.to}\nSubject: ${m.subject}\n\n${m.body}`;
-            try { await navigator.clipboard.writeText(full); } catch {}
-            showToast(`Copied draft for ${m.buyerCompany}`);
-          });
-        });
       }
 
-      async function loadDemo(resetInputs = false) {
+      async function loadDemo(resetAll = false) {
         const res = await fetch("/api/demo");
         state = await res.json();
-        if (resetInputs) {
+        if (resetAll) {
           for (const k of Object.keys(unitPrices)) delete unitPrices[k];
           document.getElementById("pasteInput").value = "";
           document.getElementById("searchInput").value = "";
           searchQuery = "";
           selectedRfq = "ALL";
         }
-        renderIntake();
-        renderRadar();
+        renderRfqWorkspace();
+        if (activeMode === "followups") renderFollowUps();
       }
 
-      document.querySelectorAll(".nav-btn").forEach((btn) => btn.addEventListener("click", () => switchView(btn.dataset.view)));
-      document.getElementById("quickUploadBtn").addEventListener("click", () => switchView("studio"));
-      document.getElementById("resetSampleBtn").addEventListener("click", async () => { await loadDemo(true); switchView("workbench"); showToast("Sample RFQs restored."); });
-      document.getElementById("sidebarResetBtn").addEventListener("click", async () => { await loadDemo(true); switchView("workbench"); showToast("Sample RFQs restored."); });
-      document.getElementById("searchInput").addEventListener("input", (e) => { searchQuery = e.target.value; renderTableOnly(); });
-      document.getElementById("fillSampleEmailBtn").addEventListener("click", () => { document.getElementById("pasteInput").value = SAMPLE_EMAIL; });
+      document.querySelectorAll(".mode-btn").forEach((b) => b.addEventListener("click", () => switchMode(b.dataset.mode)));
+      document.getElementById("toggleIntakeBtn").addEventListener("click", () => {
+        switchMode("rfqs");
+        document.getElementById("intakeDrawer").classList.toggle("hidden");
+      });
+      document.getElementById("closeIntakeBtn").addEventListener("click", () => document.getElementById("intakeDrawer").classList.add("hidden"));
+      document.getElementById("searchInput").addEventListener("input", (e) => { searchQuery = e.target.value; renderRfqTable(); });
+      document.getElementById("fillSampleBtn").addEventListener("click", () => { document.getElementById("pasteInput").value = SAMPLE_EMAIL; });
+      document.getElementById("resetDemoBtn").addEventListener("click", async () => {
+        await loadDemo(true);
+        document.getElementById("intakeDrawer").classList.add("hidden");
+        showToast("Sample RFQs restored.");
+      });
 
-      document.getElementById("downloadCsvBtn").addEventListener("click", () => {
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
         if (!state.pricingCsv) return;
         const blob = new Blob([state.pricingCsv], { type: "text/csv;charset=utf-8;" });
         const a = document.createElement("a");
@@ -1014,7 +1064,7 @@ Buyer Company: Acme Industrial Supply
         a.download = "ready-to-price.csv";
         a.click();
         URL.revokeObjectURL(a.href);
-        showToast("Downloaded ready-to-price.csv");
+        showToast("Exported ready-to-price.csv");
       });
 
       document.getElementById("extractPasteBtn").addEventListener("click", async () => {
@@ -1028,11 +1078,10 @@ Buyer Company: Acme Industrial Supply
         const data = await res.json();
         state.rfqs = data.rfqs || [];
         state.pricingCsv = data.pricingCsv || "";
-        selectedRfq = "ALL";
-        renderIntake();
-        switchView("workbench");
-        const count = state.rfqs.reduce((s, r) => s + r.lineItems.length, 0);
-        showToast(`Extracted ${count} line item(s) from pasted email.`);
+        selectedRfq = state.rfqs[0]?.rfqNumber || "ALL";
+        document.getElementById("intakeDrawer").classList.add("hidden");
+        renderRfqWorkspace();
+        showToast(`Extracted ${state.rfqs.reduce((s, r) => s + r.lineItems.length, 0)} part(s).`);
       });
 
       async function handleFiles(fileList) {
@@ -1055,11 +1104,10 @@ Buyer Company: Acme Industrial Supply
         if (data.error) { showToast("Error: " + data.error); return; }
         state.rfqs = data.rfqs || [];
         state.pricingCsv = data.pricingCsv || "";
-        selectedRfq = "ALL";
-        renderIntake();
-        switchView("workbench");
-        const count = state.rfqs.reduce((s, r) => s + r.lineItems.length, 0);
-        showToast(`Parsed ${files.length} file(s): ${count} line item(s) ready.`);
+        selectedRfq = state.rfqs[0]?.rfqNumber || "ALL";
+        document.getElementById("intakeDrawer").classList.add("hidden");
+        renderRfqWorkspace();
+        showToast(`Parsed ${files.length} file(s): ${state.rfqs.reduce((s, r) => s + r.lineItems.length, 0)} part(s).`);
       }
 
       const dropzone = document.getElementById("dropzone");
