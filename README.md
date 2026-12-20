@@ -1,4 +1,4 @@
-# RFQ Quote Autopilot
+# BenchQuote
 
 Turns messy incoming RFQ emails and PDF part lists into a ready-to-price spreadsheet, flags missing tolerances or finishes before quoting, and prepares automatic 48-hour follow-ups on open quotes that stop the moment a buyer replies.
 

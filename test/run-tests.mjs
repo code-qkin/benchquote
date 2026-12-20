@@ -55,6 +55,8 @@ test("HTTP demo, live PDF extract, and toggle-replied endpoints work", async () 
   try {
     const htmlRes = await fetch(`${baseUrl}/`);
     assert.equal(htmlRes.status, 200);
+    const html = await htmlRes.text();
+    assert.ok(html.includes("BenchQuote"));
 
     const demoRes = await fetch(`${baseUrl}/api/demo`);
     assert.equal(demoRes.status, 200);

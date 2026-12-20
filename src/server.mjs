@@ -145,6 +145,6 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
   const port = Number(process.env.PORT || 3102);
   const server = createServer();
   server.listen(port, () => {
-    console.log(`rfq-quote-autopilot demo running at http://localhost:${port}`);
+    console.log(`BenchQuote demo running at http://localhost:${port}`);
   });
 }

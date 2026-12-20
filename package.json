@@ -1,5 +1,5 @@
 {
-  "name": "rfq-quote-autopilot",
+  "name": "benchquote",
   "version": "1.0.0",
   "description": "Reads incoming RFQ emails and PDF part lists into a ready-to-price spreadsheet, flags missing specs, and prepares automatic 48-hour follow-ups on open quotes.",
   "type": "module",

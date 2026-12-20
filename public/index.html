@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>RFQ Quote Autopilot</title>
+    <title>BenchQuote</title>
     <style>
       :root {
         --bg: #f1f5f9;
@@ -116,7 +116,7 @@
   <body>
     <header>
       <div>
-        <h1>RFQ Quote Autopilot</h1>
+        <h1>BenchQuote</h1>
         <p>Turn messy RFQ emails and PDFs into a ready-to-price sheet and run automatic 48-hour follow-ups.</p>
       </div>
       <div class="actions">
@@ -202,10 +202,33 @@
         return m ? Number(m[0]) : 1;
       }
 
+      function computeDraftTotal() {
+        let grandTotal = 0;
+        for (const r of state.rfqs) {
+          for (const item of r.lineItems) {
+            const key = `${r.rfqNumber}-${item.lineNo}`;
+            const price = unitPrices[key] !== undefined ? unitPrices[key] : "";
+            if (price !== "" && Number.isFinite(Number(price))) {
+              grandTotal += Number(price) * firstQty(item.quantities);
+            }
+          }
+        }
+        return grandTotal;
+      }
+
+      function updatePricingCells(changedKey, qtyNum) {
+        const raw = unitPrices[changedKey] !== undefined ? unitPrices[changedKey] : "";
+        const sub = raw !== "" && Number.isFinite(Number(raw)) ? Number(raw) * qtyNum : 0;
+        const subEl = document.querySelector(`[data-subtotal="${CSS.escape(changedKey)}"]`);
+        if (subEl) subEl.innerHTML = `<strong>${sub ? fmtMoney(sub) : "-"}</strong>`;
+        const totalEl = document.getElementById("draftTotalValue");
+        if (totalEl) totalEl.textContent = fmtMoney(computeDraftTotal());
+      }
+
       function renderIntake() {
         const rows = [];
         let flagged = 0;
-        let grandTotal = 0;
+        const grandTotal = computeDraftTotal();
 
         for (const r of state.rfqs) {
           for (const item of r.lineItems) {
@@ -214,7 +237,6 @@
             const price = unitPrices[key] !== undefined ? unitPrices[key] : "";
             const qtyNum = firstQty(item.quantities);
             const sub = price !== "" && Number.isFinite(Number(price)) ? Number(price) * qtyNum : 0;
-            grandTotal += sub;
             rows.push(`<tr>
               <td><strong>${esc(r.rfqNumber)}</strong><div style="color:#475569">${esc(r.buyerCompany)}</div><div style="font-size:11px;color:#64748b">Due: ${esc(r.dueDate || "-")}</div></td>
               <td><strong>${esc(item.partNumber)}</strong></td>
@@ -222,24 +244,26 @@
               <td>${esc(item.specOrTolerance || "-")}<div style="color:#475569">${esc(item.finish || "-")}</div></td>
               <td>${esc(item.quantities)}</td>
               <td>${item.missingFlags.length ? item.missingFlags.map((f) => `<span class="flag">${esc(f)}</span>`).join("") : `<span style="color:#15803d;font-weight:600">Complete</span>`}</td>
-              <td><input class="price-input" type="number" step="0.01" min="0" data-key="${esc(key)}" value="${esc(price)}" placeholder="0.00"/></td>
-              <td><strong>${sub ? fmtMoney(sub) : "-"}</strong></td>
+              <td><input class="price-input" type="number" step="0.01" min="0" data-key="${esc(key)}" data-qty="${qtyNum}" value="${esc(price)}" placeholder="0.00"/></td>
+              <td data-subtotal="${esc(key)}"><strong>${sub ? fmtMoney(sub) : "-"}</strong></td>
             </tr>`);
           }
         }
 
         document.getElementById("intakeKpis").innerHTML = [
-          { label: "RFQs Parsed", value: state.rfqs.length, sub: "PDF + email intake" },
-          { label: "Line Items Ready", value: rows.length, sub: "Ready for pricing" },
-          { label: "Missing Spec Flags", value: flagged, sub: "Caught before quoting" },
-          { label: "Draft Quote Total", value: fmtMoney(grandTotal), sub: "Based on first qty break" },
-        ].map((k) => `<div class="kpi"><div class="label">${k.label}</div><div class="value">${k.value}</div><div class="sub">${k.sub}</div></div>`).join("");
+          { label: "RFQs Parsed", value: state.rfqs.length, sub: "PDF + email intake", id: "" },
+          { label: "Line Items Ready", value: rows.length, sub: "Ready for pricing", id: "" },
+          { label: "Missing Spec Flags", value: flagged, sub: "Caught before quoting", id: "" },
+          { label: "Draft Quote Total", value: fmtMoney(grandTotal), sub: "Based on first qty break", id: "draftTotalValue" },
+        ].map((k) => `<div class="kpi"><div class="label">${k.label}</div><div class="value"${k.id ? ` id="${k.id}"` : ""}>${k.value}</div><div class="sub">${k.sub}</div></div>`).join("");
 
         document.getElementById("rfqRows").innerHTML = rows.join("");
         document.querySelectorAll(".price-input").forEach((inp) => {
           inp.addEventListener("input", (e) => {
-            unitPrices[e.target.dataset.key] = e.target.value;
-            renderIntake();
+            const key = e.target.dataset.key;
+            const qtyNum = Number(e.target.dataset.qty) || 1;
+            unitPrices[key] = e.target.value;
+            updatePricingCells(key, qtyNum);
           });
         });
       }
