@@ -1,5 +1,7 @@
 # BenchQuote: Quote Request Reader and Follow-Up Tracker
 
+**Live Demo:** https://benchquote.qkin-alabi.workers.dev
+
 BenchQuote turns messy incoming quote request emails and document files into a clean ready-to-price spreadsheet, highlights missing finish or material details before you quote, and prepares plain-English 48-hour follow-up messages that stop automatically once a buyer replies.
 
 Built for independent wholesale distributors, machine shops, and custom metal fabrication shops.

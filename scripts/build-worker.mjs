@@ -1,6 +1,13 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  cleanBuildOutputDir,
+  getWorkerBundleDir,
+  writeRootConfig,
+  writeWorkerConfig,
+} from "@cloudflare/build-output-utils";
+import { SettingsSchema, loadAndParseConfig } from "@cloudflare/config";
 import { extractPdfText } from "../src/pdf-reader.mjs";
 import { extractRfq } from "../src/extractor.mjs";
 
@@ -154,6 +161,28 @@ export default {
   mkdirSync(DIST_DIR, { recursive: true });
   const outPath = join(DIST_DIR, "worker.mjs");
   writeFileSync(outPath, workerSource, "utf8");
+
+  const { config } = await loadAndParseConfig(join(ROOT, "cloudflare.config.ts"), { isPreview: false });
+  await cleanBuildOutputDir(ROOT);
+  await writeRootConfig({
+    root: ROOT,
+    settings: SettingsSchema.parse(config),
+    buildContext: { isPreview: false },
+    producer: { name: "build-worker", version: "1.0.0" },
+  });
+  const bundleDir = getWorkerBundleDir(ROOT);
+  mkdirSync(bundleDir, { recursive: true });
+  writeFileSync(join(bundleDir, "worker.mjs"), workerSource, "utf8");
+  await writeWorkerConfig({
+    root: ROOT,
+    config: config.worker,
+    manifest: {
+      type: "complete",
+      mainModule: "worker.mjs",
+      modules: { "worker.mjs": { type: "esm" } },
+    },
+  });
+
   console.log(`Built Cloudflare Worker bundle: ${outPath} (${Buffer.byteLength(workerSource)} bytes, ${sampleRfqs.length} pre-parsed RFQs, ${sampleQuotes.length} quotes)`);
 }
 
