@@ -118,6 +118,18 @@ export function createServer() {
         return;
       }
 
+      if (req.method === "POST" && url.pathname === "/api/evaluate-quotes") {
+        const body = await readJsonBody(req);
+        const quotes = Array.isArray(body.quotes) ? body.quotes : [];
+        const rfqs = Array.isArray(body.rfqs) ? body.rfqs : [];
+        const ref = body.referenceNow || referenceNow;
+        const th = Number(body.thresholdHours || thresholdHours);
+        const { evaluated, queue } = evaluateQuoteFollowUps(quotes, ref, th);
+        const summaryMd = buildWeeklySummary(rfqs, evaluated, queue, ref);
+        sendJson(res, 200, { evaluatedQuotes: evaluated, followUpQueue: queue, summaryMd });
+        return;
+      }
+
       const toggleMatch = url.pathname.match(/^\/api\/quotes\/([^/]+)\/toggle-replied$/);
       if (req.method === "POST" && toggleMatch) {
         const quoteId = decodeURIComponent(toggleMatch[1]);

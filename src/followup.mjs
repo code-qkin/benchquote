@@ -12,7 +12,7 @@ export function evaluateQuoteFollowUps(quotes, referenceNow = new Date(), thresh
     const ageHours = Number.isFinite(sentMs) ? Number(((refMs - sentMs) / (1000 * 60 * 60)).toFixed(1)) : 0;
 
     let action = "WAITING";
-    let reason = `Sent ${ageHours}h ago (under ${thresholdHours}h threshold)`;
+    let reason = `Sent ${ageHours} hours ago (under ${thresholdHours}-hour window)`;
 
     if (quote.status === "won") {
       action = "CLOSED_WON";
@@ -25,7 +25,7 @@ export function evaluateQuoteFollowUps(quotes, referenceNow = new Date(), thresh
       reason = "Buyer replied; follow-up stopped automatically";
     } else if (ageHours >= thresholdHours) {
       action = "FOLLOW_UP_DUE";
-      reason = `Open for ${ageHours}h with no reply (over ${thresholdHours}h threshold)`;
+      reason = `Open for ${ageHours} hours with no reply (past ${thresholdHours}-hour window)`;
 
       queue.push({
         quoteId: quote.quoteId,
@@ -35,13 +35,13 @@ export function evaluateQuoteFollowUps(quotes, referenceNow = new Date(), thresh
         buyerName: quote.buyerName,
         ageHours,
         estimatedValue: quote.estimatedValue,
-        subject: `Quick check on Quote ${quote.quoteId} (${quote.rfqNumber})`,
+        subject: `Quick check on Quote ${quote.quoteId}`,
         body: [
           `Hi ${quote.buyerName},`,
           "",
           `Checking in quickly on Quote ${quote.quoteId} for ${quote.summary} that we sent over on ${quote.sentAt.slice(0, 10)}.`,
           "",
-          `Do you need any changes to quantities, lead time, or material specs before moving forward? Happy to adjust anything today.`,
+          `Do you need any changes to quantities, delivery timing, or material details before moving forward? Happy to adjust anything today.`,
           "",
           `Thank you,`,
           `Estimating Desk`,
@@ -62,24 +62,24 @@ export function buildWeeklySummary(rfqs, evaluatedQuotes, followUpQueue, generat
   const wonValue = wonQuotes.reduce((sum, q) => sum + Number(q.estimatedValue || 0), 0);
   const winRate = evaluatedQuotes.length ? Math.round((wonQuotes.length / evaluatedQuotes.length) * 100) : 0;
 
-  const totalLineItems = rfqs.reduce((sum, r) => sum + r.lineItems.length, 0);
-  const missingSpecs = rfqs.reduce((sum, r) => sum + r.missingSpecCount, 0);
+  const totalLineItems = rfqs.reduce((sum, r) => sum + (r.lineItems || []).length, 0);
+  const missingSpecs = rfqs.reduce((sum, r) => sum + (r.missingSpecCount || 0), 0);
 
   return [
-    `# Weekly RFQ and Quote Follow-Up Summary`,
+    `# Weekly Quote Request and Follow-Up Summary`,
     "",
     `Generated: ${generatedAt}`,
     "",
     `## Intake Snapshot`,
-    `- **Incoming RFQs parsed:** ${rfqs.length}`,
-    `- **Ready-to-price line items extracted:** ${totalLineItems}`,
-    `- **Lines flagged for missing info:** ${missingSpecs}`,
+    `- **Incoming quote requests read:** ${rfqs.length}`,
+    `- **Ready-to-price line items pulled:** ${totalLineItems}`,
+    `- **Lines flagged for missing details:** ${missingSpecs}`,
     "",
     `## Quote Pipeline Snapshot`,
     `- **Open quotes:** ${openQuotes.length} | **${money(openValue)}**`,
     `- **Won quotes:** ${wonQuotes.length} | **${money(wonValue)}**`,
-    `- **Win rate (closed + open sample):** ${winRate}%`,
-    `- **Quotes queued for 48-hour follow-up:** ${followUpQueue.length}`,
+    `- **Win rate (sample set):** ${winRate}%`,
+    `- **Quotes waiting on 48-hour follow-up:** ${followUpQueue.length}`,
     "",
     `## Quote-by-Quote Status`,
     ...evaluatedQuotes.map(
@@ -88,7 +88,7 @@ export function buildWeeklySummary(rfqs, evaluatedQuotes, followUpQueue, generat
     ),
     "",
     `## Notes`,
-    `- Draft follow-ups are saved in \`output/followup-queue.json\`. Nothing is sent automatically without approval.`,
+    `- Draft follow-ups are prepared inside the follow-up queue. Nothing is sent automatically without your approval.`,
     "",
   ].join("\n");
 }
